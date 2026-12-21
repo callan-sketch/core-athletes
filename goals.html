@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Season goals | Core Athletes</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="hub.css">
+<style>
+  .form-wrap{ max-width:680px; margin:0 auto; padding:28px 20px 0; }
+  .back{ display:inline-flex; align-items:center; gap:8px; color:var(--ink-soft); font-size:0.9rem; font-weight:500; margin-bottom:18px; }
+  .back:hover{ color:var(--navy); }
+  .progress{ display:flex; gap:5px; margin-bottom:8px; }
+  .progress span{ flex:1; height:5px; border-radius:3px; background:var(--cream-dk); }
+  .progress span.done{ background:var(--teal); }
+  .progress span.now{ background:var(--terracotta); }
+  .step-count{ font-size:0.78rem; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; color:var(--ink-soft); margin-bottom:6px; }
+  h1.step-title{ font-size:clamp(1.6rem, 4vw, 2.1rem); margin-bottom:8px; }
+  .lede{ color:var(--ink-soft); margin-bottom:22px; }
+
+  .card{ background:#fff; border:1px solid var(--cream-dk); border-radius:14px; padding:18px; margin-bottom:16px; }
+  .q{ margin-bottom:20px; }
+  .q:last-child{ margin-bottom:0; }
+  .q-label{ display:block; font-weight:600; color:var(--navy); margin-bottom:4px; }
+  .q-hint{ display:block; font-size:0.84rem; color:var(--ink-soft); margin-bottom:10px; line-height:1.45; }
+
+  .chips{ display:flex; flex-wrap:wrap; gap:8px; }
+  .chip{
+    border:1.5px solid var(--cream-dk); background:#fff; color:var(--ink); cursor:pointer;
+    padding:9px 14px; border-radius:999px; font:inherit; font-size:0.9rem; font-weight:500; line-height:1.2;
+    transition:background .15s ease, border-color .15s ease, color .15s ease;
+  }
+  .chip:hover{ border-color:var(--teal); }
+  .chip[aria-pressed="true"]{ background:var(--teal); border-color:var(--teal); color:#fff; }
+  .chip.small{ padding:7px 11px; font-size:0.85rem; min-width:38px; }
+  .scale{ display:flex; gap:6px; flex-wrap:wrap; }
+  .scale-ends{ display:flex; justify-content:space-between; font-size:0.75rem; color:var(--ink-soft); margin-top:4px; max-width:260px; }
+
+  .rate-row{ display:flex; justify-content:space-between; align-items:center; gap:12px; padding:10px 0; border-bottom:1px solid var(--cream); flex-wrap:wrap; }
+  .rate-row:last-child{ border-bottom:none; }
+  .rate-row .name{ font-weight:500; font-size:0.94rem; flex:1 1 180px; }
+
+  input[type=text], input[type=date], select, textarea{
+    width:100%; font:inherit; font-size:0.95rem; padding:11px 12px; border:1.5px solid var(--cream-dk);
+    border-radius:9px; background:#fff; color:var(--ink);
+  }
+  input:focus, select:focus, textarea:focus{ outline:none; border-color:var(--teal); }
+  textarea{ min-height:84px; resize:vertical; }
+  .grid2{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  @media (max-width:520px){ .grid2{ grid-template-columns:1fr; } }
+
+  .item{ border:1px solid var(--cream-dk); border-radius:12px; padding:14px; margin-bottom:12px; background:var(--cream); }
+  .item-head{ display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:10px; }
+  .item-head strong{ color:var(--navy); }
+  .icon-btn{ background:none; border:none; color:var(--ink-soft); cursor:pointer; font:inherit; font-size:0.85rem; display:inline-flex; gap:6px; align-items:center; }
+  .icon-btn:hover{ color:var(--error); }
+  .add-btn{ border:1.5px dashed var(--teal); color:var(--teal); background:transparent; width:100%; padding:12px; border-radius:10px; font:inherit; font-weight:600; cursor:pointer; }
+  .add-btn:hover{ background:var(--teal-soft); }
+  .item .q{ margin-bottom:14px; }
+  .mini-label{ display:block; font-size:0.8rem; font-weight:600; color:var(--ink-soft); margin-bottom:6px; }
+
+  .nav-row{ display:flex; gap:12px; justify-content:space-between; margin:8px 0 0; }
+  .btn-ghost{ background:transparent; color:var(--navy); border:1.5px solid var(--cream-dk); }
+  .btn-ghost:hover{ border-color:var(--navy); }
+  .err{ color:var(--error); font-size:0.9rem; min-height:1.2em; margin:8px 0; }
+  .warn{ color:#9a5b12; font-size:0.85rem; margin-top:6px; }
+  .saved-note{ font-size:0.8rem; color:var(--ink-soft); text-align:center; margin-top:12px; }
+  .center{ text-align:center; padding:40px 0; }
+  .done-icon{ width:64px; height:64px; border-radius:50%; background:var(--success-soft); color:var(--success); display:flex; align-items:center; justify-content:center; font-size:1.6rem; margin:0 auto 16px; }
+  .summary li{ margin:0 0 6px 18px; }
+</style>
+</head>
+<body>
+
+<header>
+  <nav class="wrap">
+    <a href="index.html" class="logo-word"><span class="core">Core</span> <span class="accent">Athletes</span></a>
+    <div class="nav-right">
+      <span class="who" id="nav-who"></span>
+      <button class="nav-btn" id="nav-signout" type="button">Sign out</button>
+    </div>
+  </nav>
+</header>
+
+<main>
+  <div class="form-wrap">
+    <a class="back" href="index.html"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Back to your hub</a>
+    <div id="view"><div class="center"><div class="spinner" style="margin:0 auto"></div></div></div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="logo-word"><span class="core">Core</span> <span class="accent">Athletes</span></span>
+    <div class="footer-meta">
+      <span>&copy; <span id="year"></span> Core Learning</span>
+      <a href="mailto:info@corelearning.co.za">info@corelearning.co.za</a>
+      <a class="ig-link" href="https://www.instagram.com/core_learning_hub/" target="_blank" rel="noopener" aria-label="Core Learning on Instagram"><i class="fa-brands fa-instagram" aria-hidden="true"></i><span>@core_learning_hub</span></a>
+    </div>
+  </div>
+</footer>
+
+<script type="module">
+  import { waitForUser, callHub, logOut, setYear } from "./hub.js";
+  setYear();
+  document.getElementById("nav-signout").addEventListener("click", logOut);
+
+  // ------------------------------------------------------------ options
+  const O = {
+    discipline: ["Boulder", "Lead", "Speed", "Outdoor"],
+    days: ["2", "3", "4", "5", "6+"],
+    wentWell: ["Finger strength", "Power", "Endurance", "Technique", "Route reading", "Comp nerves", "Consistency", "Stayed injury-free", "Enjoyment"],
+    heldBack: ["Finger strength", "Power", "Endurance", "Technique", "Route reading", "Nerves", "Injury or niggles", "Time / school / work", "Motivation", "Inconsistent training"],
+    priority: ["A", "B", "C"],
+    status: ["Entered", "Hoping to qualify", "Maybe"],
+    results: ["Win", "Podium", "Final", "Semi-final", "Top 10", "Top half", "Personal best", "Just compete"],
+    happyIf: ["Climbed my plan", "100% on every attempt", "Stayed calm", "Read every climb fully", "Fought to the top", "Enjoyed it", "Learnt something", "Proud of my effort"],
+    ratings: [
+      ["slab", "Slab, balance & footwork"], ["dyno", "Dynamic moves & coordination"], ["steep", "Steep climbing & power"],
+      ["fingers", "Finger strength"], ["strength", "Pulling, pushing & core"], ["endurance", "Endurance & recovering on the wall"],
+      ["mobility", "Mobility"], ["tactics", "Route reading & tactics"], ["nerves", "Handling nerves & pressure"]
+    ],
+    skill: ["Slab & footwork", "Dynamic moves", "Steep climbing", "Route reading", "Comp tactics", "Onsighting", "Speed technique"],
+    strength: ["Finger strength", "Pulling strength", "Pushing & core", "Power", "Endurance", "Mobility"],
+    rateToGoal: { slab: ["skill", "Slab & footwork"], dyno: ["skill", "Dynamic moves"], steep: ["skill", "Steep climbing"], tactics: ["skill", "Route reading"],
+                  fingers: ["strength", "Finger strength"], strength: ["strength", "Pulling strength"], endurance: ["strength", "Endurance"], mobility: ["strength", "Mobility"] },
+    control: ["Read every climb fully before I try it", "Warm up properly every session", "One slow breath before each attempt",
+              "Log every session in Everfit", "Do my mobility / prehab", "In bed on time on school or work nights",
+              "Eat and drink well around sessions", "Film and review one climb a week", "Try my project every session",
+              "Climb with intent on every attempt"],
+    often: ["Every session", "Most sessions", "Weekly", "Comp days"],
+    hard: ["Exams", "Holidays", "Travel", "Busy at work", "Family commitments", "None that I know of"],
+    obstacles: ["Time", "Tiredness", "Motivation", "Injury or niggles", "Nerves", "Cost of travel", "Getting to a wall", "School or work load"],
+    needs: ["A clear plan", "Technique feedback", "Accountability", "Mental skills", "Injury advice", "Comp prep", "Strength testing"]
+  };
+  const MONTHS = (() => {
+    const out = [], d = new Date(); d.setDate(1);
+    for (let i = 0; i < 12; i++) { out.push(d.toLocaleDateString("en-GB", { month: "long", year: "numeric" })); d.setMonth(d.getMonth() + 1); }
+    return out;
+  })();
+
+  const STEPS = [
+    { id: "you", title: "You and last season", lede: "Tap everything that fits. If you're under 18, go through this with a parent or guardian when you're done." },
+    { id: "events", title: "Your events", lede: "Add the comps or trips you plan to do. Choose no more than two or three A events, because you can't peak for everything." },
+    { id: "results", title: "Results you're aiming for", lede: "For your A events only. A placing gives you a direction. It isn't the measure of whether your season worked." },
+    { id: "rate", title: "Rate yourself now", lede: "1 is a clear weakness, 5 a real strength, compared with the climbers you compete against." },
+    { id: "goals", title: "Skill and strength goals", lede: "Pick up to two of each. Your lowest-rated areas are marked as a suggestion." },
+    { id: "control", title: "Goals you control", lede: "Things you can do every week, whatever the results. Choose three to five." },
+    { id: "life", title: "Real life", lede: "So the plan fits around everything else." },
+    { id: "top", title: "Your top three", lede: "Choose one of each. These go at the top of your season plan." }
+  ];
+
+  // ------------------------------------------------------------ state
+  const blank = () => ({
+    discipline: [], days: "", wentWell: [], heldBack: [],
+    events: [], happyIf: [], ratings: {},
+    skill: [], strength: [], control: [],
+    hard: [], obstacles: [], needs: [], notes: "",
+    top: { result: "", skill: "", control: "" }
+  });
+  let d = blank(), step = 0, user = null, draftKey = "";
+  const view = document.getElementById("view");
+
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const uid = () => Math.random().toString(36).slice(2, 9);
+  function saveDraft() { try { localStorage.setItem(draftKey, JSON.stringify({ d, step })); } catch (e) {} }
+
+  // path helpers: "events.2.priority"
+  function getP(path) { return path.split(".").reduce((o, k) => (o == null ? undefined : o[k]), d); }
+  function setP(path, v) {
+    const ks = path.split("."), last = ks.pop();
+    const o = ks.reduce((o, k) => o[k], d);
+    o[last] = v;
+  }
+
+  // ------------------------------------------------------------ widgets
+  function chips(path, options, { multi = true, max = 0, small = false } = {}) {
+    const cur = getP(path);
+    return `<div class="chips" role="group">${options.map(o => {
+      const on = multi ? (cur || []).includes(o) : cur === o;
+      return `<button type="button" class="chip${small ? " small" : ""}" aria-pressed="${on}" data-act="${multi ? "toggle" : "pick"}" data-path="${esc(path)}" data-v="${esc(o)}" data-max="${max}">${esc(o)}</button>`;
+    }).join("")}</div>`;
+  }
+  function scale(path, from, to, lo, hi) {
+    const cur = String(getP(path) ?? "");
+    const nums = []; for (let i = from; i <= to; i++) nums.push(String(i));
+    return `<div class="scale" role="group">${nums.map(n =>
+      `<button type="button" class="chip small" aria-pressed="${cur === n}" data-act="pick" data-path="${esc(path)}" data-v="${n}">${n}</button>`).join("")}</div>
+      ${lo ? `<div class="scale-ends"><span>${esc(lo)}</span><span>${esc(hi)}</span></div>` : ""}`;
+  }
+  const text = (path, ph = "", type = "text") => `<input type="${type}" data-path="${esc(path)}" value="${esc(getP(path))}" placeholder="${esc(ph)}" maxlength="140">`;
+  const q = (label, hint, body) => `<div class="q"><span class="q-label">${esc(label)}</span>${hint ? `<span class="q-hint">${esc(hint)}</span>` : ""}${body}</div>`;
+
+  // ------------------------------------------------------------ steps
+  const aEvents = () => d.events.filter(e => e.priority === "A" && (e.name || "").trim());
+
+  function stepBody(id) {
+    switch (id) {
+      case "you": return `<div class="card">
+        ${q("Main discipline", "Tap all that apply.", chips("discipline", O.discipline))}
+        ${q("Days a week you can realistically train", "", chips("days", O.days, { multi: false }))}
+        ${q("What went well last season?", "", chips("wentWell", O.wentWell))}
+        ${q("What held you back most?", "Pick up to three.", chips("heldBack", O.heldBack, { max: 3 }))}
+      </div>`;
+
+      case "events": return `${d.events.map((e, i) => `<div class="item">
+          <div class="item-head"><strong>Event ${i + 1}</strong>
+            <button type="button" class="icon-btn" data-act="remove" data-list="events" data-i="${i}"><i class="fa-solid fa-xmark" aria-hidden="true"></i> Remove</button></div>
+          <div class="grid2 q">
+            <div><span class="mini-label">Event</span>${text(`events.${i}.name`, "e.g. SA Youth Nationals")}</div>
+            <div><span class="mini-label">Date</span>${text(`events.${i}.date`, "", "date")}</div>
+          </div>
+          <div class="q"><span class="mini-label">Priority</span>${chips(`events.${i}.priority`, O.priority, { multi: false })}</div>
+          <div class="q" style="margin-bottom:0"><span class="mini-label">Status</span>${chips(`events.${i}.status`, O.status, { multi: false, small: true })}</div>
+        </div>`).join("")}
+        ${d.events.length < 12 ? `<button type="button" class="add-btn" data-act="addEvent"><i class="fa-solid fa-plus" aria-hidden="true"></i> Add an event</button>` : ""}
+        <div class="card" style="margin-top:16px">
+          <span class="q-hint" style="margin:0"><strong>A</strong>: be at your best. <strong>B</strong>: important, ease off a little. <strong>C</strong>: practice, train through it.</span>
+        </div>`;
+
+      case "results": {
+        const as = aEvents();
+        return `${as.length ? as.map(e => {
+          const i = d.events.indexOf(e);
+          return `<div class="item"><div class="item-head"><strong>${esc(e.name)}</strong></div>
+            <div class="q"><span class="mini-label">Realistic result</span>${chips(`events.${i}.realistic`, O.results, { multi: false, small: true })}</div>
+            <div class="q" style="margin-bottom:0"><span class="mini-label">Stretch result</span>${chips(`events.${i}.stretch`, O.results, { multi: false, small: true })}</div></div>`;
+        }).join("") : `<div class="card"><span class="q-hint" style="margin:0">You haven't marked any A events. You can go back and add some, or carry on.</span></div>`}
+        <div class="card">${q("If you climbed your best and still missed that placing, what would make you happy with the day?", "Tap all that apply.", chips("happyIf", O.happyIf))}</div>`;
+      }
+
+      case "rate": return `<div class="card">${O.ratings.map(([k, label]) =>
+        `<div class="rate-row"><span class="name">${esc(label)}</span>${scale(`ratings.${k}`, 1, 5)}</div>`).join("")}</div>`;
+
+      case "goals": {
+        const low = lowest();
+        const block = (kind, label) => `<div class="card">
+          ${q(label, "Up to two.", `<div class="chips">${O[kind].map(o => {
+            const on = d[kind].some(g => g.area === o);
+            const sug = low.includes(o);
+            return `<button type="button" class="chip" aria-pressed="${on}" data-act="goal" data-kind="${kind}" data-v="${esc(o)}">${esc(o)}${sug && !on ? " ★" : ""}</button>`;
+          }).join("")}</div>`)}
+          ${d[kind].map((g, i) => `<div class="item"><div class="item-head"><strong>${esc(g.area)}</strong></div>
+            <div class="grid2">
+              <div><span class="mini-label">Where I want to be (short)</span>${text(`${kind}.${i}.target`, kind === "skill" ? "e.g. Flash 5 of 10 slabs at my grade" : "e.g. +15 kg pull-up for 2 reps")}</div>
+              <div><span class="mini-label">By when</span><select data-path="${kind}.${i}.by"><option value="">Choose…</option>${MONTHS.map(m => `<option${g.by === m ? " selected" : ""}>${m}</option>`).join("")}</select></div>
+            </div></div>`).join("")}
+        </div>`;
+        return block("skill", "Skill goals") + block("strength", "Strength goals") +
+          `<p class="q-hint">★ = one of your lowest-rated areas. Not sure of your starting point? Leave it, and Chris will test it with you. Please don't set body-weight goals here: talk to Chris directly instead.</p>`;
+      }
+
+      case "control": {
+        const chosen = d.control;
+        const mine = chosen.filter(c => c.own);
+        return `<div class="card">${q("Pick three to five", "Something you do, that you could still do in a bad week, and that has a clear yes or no.",
+          `<div class="chips">${O.control.map(o => `<button type="button" class="chip" aria-pressed="${chosen.some(c => c.what === o)}" data-act="ctrl" data-v="${esc(o)}">${esc(o)}</button>`).join("")}</div>`)}
+          ${mine.length < 2 ? q("Or add your own", "", `<div style="display:flex;gap:8px"><input type="text" id="own-ctrl" maxlength="100" placeholder="e.g. Stretch my forearms after every session"><button type="button" class="btn btn-primary" data-act="ownCtrl" style="padding:10px 16px">Add</button></div>`) : ""}
+        </div>
+        ${chosen.map((c, i) => `<div class="item">
+          <div class="item-head"><strong>${esc(c.what)}</strong>
+            <button type="button" class="icon-btn" data-act="remove" data-list="control" data-i="${i}"><i class="fa-solid fa-xmark" aria-hidden="true"></i> Remove</button></div>
+          <div class="q"><span class="mini-label">How often</span>${chips(`control.${i}.often`, O.often, { multi: false, small: true })}</div>
+          <div class="q" style="margin-bottom:0"><span class="mini-label">How sure are you that you'll do it?</span>${scale(`control.${i}.conf`, 1, 10, "Not at all", "Certain")}
+            ${c.conf && +c.conf < 7 ? `<p class="warn">Below 7: make it a bit smaller or less often until you're sure.</p>` : ""}</div>
+        </div>`).join("")}`;
+      }
+
+      case "life": return `<div class="card">
+        ${q("Which times will be difficult?", "", chips("hard", O.hard))}
+        ${q("What's most likely to get in the way?", "Pick up to three.", chips("obstacles", O.obstacles, { max: 3 }))}
+        ${q("What do you need most from Chris this season?", "Pick up to three.", chips("needs", O.needs, { max: 3 }))}
+        ${q("Anything else Chris should know? (optional)", "", `<textarea data-path="notes" maxlength="500" placeholder="e.g. Exams in June, family holiday in July">${esc(d.notes)}</textarea>`)}
+      </div>`;
+
+      case "top": {
+        const res = aEvents().filter(e => e.realistic).map(e => `${e.realistic} at ${e.name}`);
+        const sk = d.skill.concat(d.strength).map(goalText);
+        const ct = d.control.map(c => c.what);
+        const pick = (key, label, opts) => q(label, opts.length ? "" : "Nothing to choose yet. Go back and add one, or skip this.",
+          opts.length ? chips(`top.${key}`, opts, { multi: false }) : "");
+        return `<div class="card">${pick("result", "Result", res)}${pick("skill", "Skill or strength", sk)}${pick("control", "Something I control", ct)}</div>`;
+      }
+    }
+    return "";
+  }
+
+  function lowest() {
+    const r = Object.entries(d.ratings).filter(([k]) => O.rateToGoal[k]).map(([k, v]) => [k, +v]);
+    if (!r.length) return [];
+    const min = Math.min(...r.map(x => x[1]));
+    return r.filter(x => x[1] === min && min <= 3).map(x => O.rateToGoal[x[0]][1]);
+  }
+  const goalText = g => g.area + (g.target ? `: ${g.target}` : "") + (g.by ? ` (by ${g.by})` : "");
+
+  function check(id) {
+    switch (id) {
+      case "you":
+        if (!d.discipline.length) return "Choose your main discipline.";
+        if (!d.days) return "Choose how many days a week you can train.";
+        return "";
+      case "events":
+        if (d.events.some(e => !(e.name || "").trim())) return "Give each event a name, or remove it.";
+        if (d.events.some(e => !e.priority)) return "Give each event a priority: A, B or C.";
+        return "";
+      case "rate":
+        return O.ratings.every(([k]) => d.ratings[k]) ? "" : "Rate every area.";
+      case "goals":
+        return d.skill.length + d.strength.length ? "" : "Choose at least one skill or strength goal.";
+      case "control":
+        if (d.control.length < 1) return "Choose at least one goal you control (three to five is best).";
+        if (d.control.some(c => !c.often || !c.conf)) return "Choose how often and how sure you are for each one.";
+        return "";
+    }
+    return "";
+  }
+
+  function render(err = "") {
+    const s = STEPS[step];
+    const warnA = s.id === "events" && aEvents().length > 3 ? `<p class="warn">That's ${aEvents().length} A events. Two or three is usually the most you can peak for.</p>` : "";
+    view.innerHTML = `
+      <div class="progress" aria-hidden="true">${STEPS.map((x, i) => `<span class="${i < step ? "done" : i === step ? "now" : ""}"></span>`).join("")}</div>
+      <div class="step-count">Step ${step + 1} of ${STEPS.length}</div>
+      <h1 class="step-title">${esc(s.title)}</h1>
+      <p class="lede">${esc(s.lede)}</p>
+      <form id="f" novalidate>${stepBody(s.id)}${warnA}
+        <p class="err" id="err" role="alert">${esc(err)}</p>
+        <div class="nav-row">
+          ${step ? `<button type="button" class="btn btn-ghost" data-act="prev"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Back</button>` : "<span></span>"}
+          <button type="submit" class="btn btn-primary" id="next">${step === STEPS.length - 1 ? "Send to Chris" : "Next"} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
+        </div>
+        <p class="saved-note">Your answers are kept on this device until you send them.</p>
+      </form>`;
+  }
+
+  // ------------------------------------------------------------ events
+  view.addEventListener("click", ev => {
+    const b = ev.target.closest("[data-act]");
+    if (!b || b.tagName === "FORM") return;
+    const act = b.dataset.act;
+    if (act === "toggle") {
+      const arr = getP(b.dataset.path) || [];
+      const v = b.dataset.v, max = +b.dataset.max;
+      const i = arr.indexOf(v);
+      if (i >= 0) arr.splice(i, 1);
+      else {
+        if (v === "None that I know of") arr.length = 0;
+        else { const n = arr.indexOf("None that I know of"); if (n >= 0) arr.splice(n, 1); }
+        if (max && arr.length >= max) arr.shift();
+        arr.push(v);
+      }
+      setP(b.dataset.path, arr);
+    } else if (act === "pick") {
+      setP(b.dataset.path, getP(b.dataset.path) === b.dataset.v ? "" : b.dataset.v);
+    } else if (act === "addEvent") {
+      d.events.push({ id: uid(), name: "", date: "", priority: "", status: "", realistic: "", stretch: "" });
+    } else if (act === "remove") {
+      d[b.dataset.list].splice(+b.dataset.i, 1);
+    } else if (act === "goal") {
+      const list = d[b.dataset.kind], v = b.dataset.v;
+      const i = list.findIndex(g => g.area === v);
+      if (i >= 0) list.splice(i, 1);
+      else { if (list.length >= 2) list.shift(); list.push({ area: v, target: "", by: "" }); }
+    } else if (act === "ctrl") {
+      const v = b.dataset.v, i = d.control.findIndex(c => c.what === v);
+      if (i >= 0) d.control.splice(i, 1);
+      else if (d.control.length < 5) d.control.push({ what: v, often: "", conf: "", own: false });
+      else { render("Five is the most. Remove one first."); return; }
+    } else if (act === "ownCtrl") {
+      const inp = document.getElementById("own-ctrl");
+      const v = (inp.value || "").trim();
+      if (!v) return;
+      if (d.control.length >= 5) { render("Five is the most. Remove one first."); return; }
+      d.control.push({ what: v.slice(0, 100), often: "", conf: "", own: true });
+    } else if (act === "prev") {
+      step = Math.max(0, step - 1); saveDraft(); render(); window.scrollTo(0, 0); return;
+    } else return;
+    // keep top-three picks valid
+    tidyTop();
+    saveDraft();
+    const y = window.scrollY; render(); window.scrollTo(0, y);
+  });
+
+  view.addEventListener("input", ev => {
+    const el = ev.target;
+    if (!el.dataset.path) return;
+    setP(el.dataset.path, el.value);
+    saveDraft();
+  });
+  view.addEventListener("keydown", ev => {
+    if (ev.key === "Enter" && ev.target.id === "own-ctrl") {
+      ev.preventDefault();
+      view.querySelector('[data-act="ownCtrl"]').click();
+    }
+  });
+  view.addEventListener("change", ev => {
+    const el = ev.target;
+    if (el.tagName === "SELECT" && el.dataset.path) { setP(el.dataset.path, el.value); saveDraft(); }
+  });
+
+  view.addEventListener("submit", async ev => {
+    ev.preventDefault();
+    const e = check(STEPS[step].id);
+    if (e) { document.getElementById("err").textContent = e; return; }
+    if (step < STEPS.length - 1) { step++; saveDraft(); render(); window.scrollTo(0, 0); return; }
+    await send();
+  });
+
+  function tidyTop() {
+    const res = aEvents().filter(e => e.realistic).map(e => `${e.realistic} at ${e.name}`);
+    const sk = d.skill.concat(d.strength).map(goalText);
+    const ct = d.control.map(c => c.what);
+    if (!res.includes(d.top.result)) d.top.result = "";
+    if (!sk.includes(d.top.skill)) d.top.skill = "";
+    if (!ct.includes(d.top.control)) d.top.control = "";
+  }
+
+  // ------------------------------------------------------------ send
+  // Flat answers: each key can be mapped to several tabs in the Apps Script.
+  function flatten() {
+    const j = a => (a || []).join(", ");
+    const named = d.events.filter(e => (e.name || "").trim());
+    const as = aEvents();
+    const today = new Date().toISOString().slice(0, 10);
+    const nextA = as.filter(e => e.date && e.date >= today).sort((a, b) => a.date.localeCompare(b.date))[0] || as[0];
+    const ans = {
+      discipline: j(d.discipline), days: d.days, wentWell: j(d.wentWell), heldBack: j(d.heldBack),
+      eventsSummary: named.map(e => `${e.name} (${e.priority}${e.date ? ", " + e.date : ""})`).join("; "),
+      aEvents: as.map(e => e.name).join("; "),
+      realisticResults: as.filter(e => e.realistic).map(e => `${e.name}: ${e.realistic}`).join("; "),
+      stretchResults: as.filter(e => e.stretch).map(e => `${e.name}: ${e.stretch}`).join("; "),
+      happyIf: j(d.happyIf),
+      hardTimes: j(d.hard), obstacles: j(d.obstacles), needs: j(d.needs), notes: d.notes,
+      topResult: d.top.result, topSkill: d.top.skill, topControl: d.top.control,
+      nextAEvent: nextA ? nextA.name + (nextA.date ? ` (${nextA.date})` : "") : "",
+      processGoals: d.control.map(c => c.what).join("; ")
+    };
+    O.ratings.forEach(([k]) => { ans["rate_" + k] = d.ratings[k] || ""; });
+    [0, 1].forEach(i => {
+      ans["skill" + (i + 1)] = d.skill[i] ? goalText(d.skill[i]) : "";
+      ans["strength" + (i + 1)] = d.strength[i] ? goalText(d.strength[i]) : "";
+    });
+    [0, 1, 2, 3, 4].forEach(i => {
+      const c = d.control[i];
+      ans["control" + (i + 1)] = c ? `${c.what} (${c.often}, ${c.conf}/10)` : "";
+    });
+    return {
+      answers: ans,
+      lists: { events: named.map(e => ({ name: e.name, date: e.date, priority: e.priority, status: e.status, realistic: e.realistic, stretch: e.stretch })) }
+    };
+  }
+
+  async function send() {
+    const btn = document.getElementById("next");
+    btn.disabled = true; btn.innerHTML = `<span class="spinner"></span> Sending…`;
+    try {
+      const { answers, lists } = flatten();
+      const res = await callHub("saveForm", { form: "goals", answers, lists, raw: d });
+      if (!res || !res.ok) throw new Error((res && res.error) || "save-failed");
+      try { localStorage.removeItem(draftKey); } catch (e) {}
+      done();
+    } catch (err) {
+      console.error(err);
+      btn.disabled = false; btn.innerHTML = `Send to Chris <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>`;
+      document.getElementById("err").textContent = err.message === "not-approved"
+        ? "Your account hasn't been approved yet, so this can't be sent. Your answers are saved on this device."
+        : "That didn't send. Check your connection and try again. Your answers are saved on this device.";
+    }
+  }
+
+  function done() {
+    const li = s => s ? `<li>${esc(s)}</li>` : "";
+    view.innerHTML = `<div class="center">
+      <div class="done-icon"><i class="fa-solid fa-check" aria-hidden="true"></i></div>
+      <h1 class="step-title">Sent to Chris</h1>
+      <p class="lede">He'll go through these with you and build them into your season plan.</p></div>
+      <div class="card"><span class="q-label">Your top three</span><ul class="summary">${li(d.top.result)}${li(d.top.skill)}${li(d.top.control)}</ul></div>
+      <div class="nav-row"><button type="button" class="btn btn-ghost" id="edit">Change my answers</button>
+        <a class="btn btn-primary" href="index.html">Back to your hub</a></div>`;
+    document.getElementById("edit").addEventListener("click", () => { step = 0; render(); window.scrollTo(0, 0); });
+  }
+
+  // ------------------------------------------------------------ start
+  (async () => {
+    user = await waitForUser();
+    if (!user) { location.href = "login.html"; return; }
+    document.getElementById("nav-who").textContent = user.email || "";
+    draftKey = "coreGoalsDraft_" + user.uid;
+    try {
+      const res = await callHub("getForm", { form: "goals" });
+      if (!res || !res.ok) {
+        if (res && res.error === "not-approved") {
+          view.innerHTML = `<div class="notice notice-info">Your goals form opens once Chris has approved your account. <a href="index.html" style="text-decoration:underline">Back to your hub</a></div>`;
+          return;
+        }
+        throw new Error((res && res.error) || "load-failed");
+      }
+      let local = null;
+      try { local = JSON.parse(localStorage.getItem(draftKey) || "null"); } catch (e) {}
+      if (local && local.d) { d = Object.assign(blank(), local.d); step = Math.min(local.step || 0, STEPS.length - 1); }
+      else if (res.answers) { d = Object.assign(blank(), res.answers); }
+      d.top = Object.assign({ result: "", skill: "", control: "" }, d.top || {});
+      render();
+    } catch (err) {
+      console.error(err);
+      view.innerHTML = `<div class="notice notice-error">We couldn't open the form just now. Check your connection and refresh the page.</div>`;
+    }
+  })();
+</script>
+</body>
+</html>

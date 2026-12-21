@@ -23,6 +23,9 @@
 // Public Firebase web API key (the same one in every Core Learning page). Not a secret.
 const FIREBASE_API_KEY = 'AIzaSyAN9BVXDo15Mav2zketm5jhKRoBjs2yYX8';
 const SITE_ORIGIN = 'https://athletes.corelearning.co.za';
+// The Core Athletes sheet. Opened by ID because the "active" spreadsheet
+// sometimes throws "Sheet 0 not found" after the first tab was removed.
+const SHEET_ID = '1zeo7o52fYdwR-4VPB2oKs30QrcNgDhgRNXYrqiUqt60';
 
 // Emails that always get in, see every tile and (later) the coach view.
 // Add the Google or email-link address you sign in with.
@@ -71,6 +74,10 @@ function doPost(e) {
     switch (body.action) {
       case 'me':
         return json_(handleMe_(who));
+      case 'getForm':
+        return json_(handleGetForm_(who, body));
+      case 'saveForm':
+        return json_(handleSaveForm_(who, body));
       default:
         return json_({ ok: false, error: 'unknown-action' });
     }
@@ -123,6 +130,216 @@ function handleMe_(who) {
     },
     links: links
   };
+}
+
+// ---------------------------------------------------------------- forms
+//
+// One answer can fill more than one tab. Each form lists the tabs it writes
+// to and, for each tab, [column heading, answer key]. The same answer key can
+// sit under several tabs: a goals answer lands on Goals AND Mental, and later
+// forms (check-in, recovery, Mindset) can add their own columns to the same
+// per-athlete rows without wiping what other forms wrote.
+//
+// Tabs in `tabs` keep ONE row per athlete (updated each time they save).
+// Tabs in `lists` keep one row per item (e.g. each event), replaced on save.
+// `athlete` copies answers onto the athlete's row on the Athletes tab.
+// The whole answer set is also kept on the Form data tab so the form can
+// reopen with the athlete's last answers.
+
+const FORMS = {
+  goals: {
+    tabs: {
+      'Goals': [
+        ['Discipline', 'discipline'], ['Training days a week', 'days'],
+        ['Went well last season', 'wentWell'], ['Held back by', 'heldBack'],
+        ['Events', 'eventsSummary'], ['A events', 'aEvents'],
+        ['Realistic results', 'realisticResults'], ['Stretch results', 'stretchResults'],
+        ['Happy with the day if', 'happyIf'],
+        ['Rate: slab & footwork', 'rate_slab'], ['Rate: dynamic & coordination', 'rate_dyno'],
+        ['Rate: steep & power', 'rate_steep'], ['Rate: finger strength', 'rate_fingers'],
+        ['Rate: pull, push & core', 'rate_strength'], ['Rate: endurance', 'rate_endurance'],
+        ['Rate: mobility', 'rate_mobility'], ['Rate: reading & tactics', 'rate_tactics'],
+        ['Rate: nerves & pressure', 'rate_nerves'],
+        ['Skill goal 1', 'skill1'], ['Skill goal 2', 'skill2'],
+        ['Strength goal 1', 'strength1'], ['Strength goal 2', 'strength2'],
+        ['Control goal 1', 'control1'], ['Control goal 2', 'control2'], ['Control goal 3', 'control3'],
+        ['Control goal 4', 'control4'], ['Control goal 5', 'control5'],
+        ['Hard times', 'hardTimes'], ['Likely obstacles', 'obstacles'],
+        ['Needs from Chris', 'needs'], ['Notes', 'notes'],
+        ['Top: result', 'topResult'], ['Top: skill or strength', 'topSkill'], ['Top: control', 'topControl']
+      ],
+      'Mental': [
+        ['Next A event', 'nextAEvent'], ['Result goal', 'topResult'],
+        ['Performance goal', 'topSkill'], ['Process goals', 'processGoals'],
+        ['Happy with the day if', 'happyIf'], ['Nerves & pressure (1-5)', 'rate_nerves'],
+        ['Held back by', 'heldBack'], ['Likely obstacles', 'obstacles']
+      ]
+    },
+    lists: {
+      'Events': {
+        from: 'events',
+        cols: [['Event', 'name'], ['Date', 'date'], ['Priority', 'priority'], ['Status', 'status'],
+               ['Realistic result', 'realistic'], ['Stretch result', 'stretch']]
+      }
+    },
+    athlete: [['Discipline', 'discipline']]
+  }
+};
+
+const TAB_FORM_DATA = 'Form data';
+const MAX_TEXT = 600;
+const MAX_LIST_ROWS = 20;
+const MAX_RAW = 40000;
+
+function access_(who) {
+  const isCoach = COACH_EMAILS.map(lower_).indexOf(who.email) !== -1;
+  const athlete = findAthlete_(who.email);
+  const active = athlete && /^(yes|y|true|1)$/i.test(String(athlete.row['Active']).trim());
+  const name = athlete ? String(athlete.row['Name'] || '').trim() : who.name;
+  return { ok: !!(active || isCoach), athlete: athlete, name: name || '' };
+}
+
+function handleGetForm_(who, body) {
+  const form = FORMS[body.form];
+  if (!form) return { ok: false, error: 'unknown-form' };
+  if (!access_(who).ok) return { ok: false, error: 'not-approved' };
+  const found = findRow_(ss_().getSheetByName(TAB_FORM_DATA), who.email, body.form);
+  if (!found) return { ok: true, answers: null };
+  let raw = null;
+  try { raw = JSON.parse(found.row['Answers'] || 'null'); } catch (err) { raw = null; }
+  return { ok: true, answers: raw, updated: found.row['Updated'] || '' };
+}
+
+function handleSaveForm_(who, body) {
+  const formId = body.form;
+  const form = FORMS[formId];
+  if (!form) return { ok: false, error: 'unknown-form' };
+  const acc = access_(who);
+  if (!acc.ok) return { ok: false, error: 'not-approved' };
+
+  const answers = (body.answers && typeof body.answers === 'object') ? body.answers : {};
+  const lists = (body.lists && typeof body.lists === 'object') ? body.lists : {};
+  let raw = '';
+  try { raw = JSON.stringify(body.raw || {}); } catch (err) { raw = '{}'; }
+  if (raw.length > MAX_RAW) return { ok: false, error: 'too-big' };
+
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(20000)) return { ok: false, error: 'busy' };
+  try {
+    const now = new Date();
+    const base = { email: who.email, name: acc.name, now: now };
+
+    Object.keys(form.tabs).forEach(tab => {
+      upsertRow_(tab, base, form.tabs[tab].map(c => [c[0], answers[c[1]]]));
+    });
+
+    Object.keys(form.lists || {}).forEach(tab => {
+      const spec = form.lists[tab];
+      const items = Array.isArray(lists[spec.from]) ? lists[spec.from].slice(0, MAX_LIST_ROWS) : [];
+      replaceList_(tab, base, spec.cols, items);
+    });
+
+    if (acc.athlete && form.athlete) {
+      const sh = sheet_(TAB_ATHLETES);
+      form.athlete.forEach(c => {
+        const v = clean_(answers[c[1]]);
+        const col = acc.athlete.headers.indexOf(c[0]);
+        if (v && col !== -1) sh.getRange(acc.athlete.rowNumber, col + 1).setValue(v);
+      });
+    }
+
+    upsertRow_(TAB_FORM_DATA, base, [['Form', formId], ['Answers', raw]], formId);
+    log_(who.email, 'saved ' + formId);
+    return { ok: true, saved: now.toISOString() };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+// One row per athlete (per form, for Form data). Only this form's columns are
+// written; columns that other forms own are left as they are.
+function upsertRow_(tabName, base, pairs, formKey) {
+  const headers = ['Email', 'Name', 'Updated'].concat(pairs.map(p => p[0]));
+  const sh = ensureSheet_(tabName, headers);
+  const head = headerRow_(sh);
+  const found = findRow_(sh, base.email, formKey);
+  const rowNumber = found ? found.rowNumber : sh.getLastRow() + 1;
+  const row = found ? head.map(h => found.row[h]) : head.map(() => '');
+  const put = (h, v) => { const i = head.indexOf(h); if (i !== -1) row[i] = v; };
+  put('Email', base.email);
+  if (base.name) put('Name', base.name);
+  put('Updated', base.now);
+  pairs.forEach(p => put(p[0], p[0] === 'Answers' ? String(p[1] || '') : clean_(p[1])));
+  sh.getRange(rowNumber, 1, 1, head.length).setValues([row]);
+}
+
+// Many rows per athlete: their old rows are removed and the new set added.
+function replaceList_(tabName, base, cols, items) {
+  const headers = ['Email', 'Name', 'Updated'].concat(cols.map(c => c[0]));
+  const sh = ensureSheet_(tabName, headers);
+  const head = headerRow_(sh);
+  const values = sh.getDataRange().getValues();
+  const ec = head.indexOf('Email');
+  for (let r = values.length - 1; r >= 1; r--) {
+    if (lower_(values[r][ec]) === base.email) sh.deleteRow(r + 1);
+  }
+  const rows = items.filter(it => it && typeof it === 'object').map(it => {
+    const row = head.map(() => '');
+    const put = (h, v) => { const i = head.indexOf(h); if (i !== -1) row[i] = v; };
+    put('Email', base.email); put('Name', base.name); put('Updated', base.now);
+    cols.forEach(c => put(c[0], clean_(it[c[1]])));
+    return row;
+  });
+  if (rows.length) sh.getRange(sh.getLastRow() + 1, 1, rows.length, head.length).setValues(rows);
+}
+
+function ensureSheet_(name, headers) {
+  const ss = ss_();
+  let sh = ss.getSheetByName(name);
+  if (!sh) {
+    sh = ss.insertSheet(name);
+    sh.getRange(1, 1, 1, headers.length).setValues([headers])
+      .setFontWeight('bold').setBackground('#1b2a3a').setFontColor('#ffffff');
+    sh.setFrozenRows(1);
+    return sh;
+  }
+  const head = headerRow_(sh);
+  const missing = headers.filter(h => head.indexOf(h) === -1);
+  if (missing.length) {
+    sh.getRange(1, head.length + 1, 1, missing.length).setValues([missing])
+      .setFontWeight('bold').setBackground('#1b2a3a').setFontColor('#ffffff');
+  }
+  return sh;
+}
+
+function headerRow_(sh) {
+  const n = sh.getLastColumn();
+  return n ? sh.getRange(1, 1, 1, n).getValues()[0].map(String) : [];
+}
+
+// Finds an athlete's row by Email (and Form, on the Form data tab).
+function findRow_(sh, email, formKey) {
+  if (!sh || sh.getLastRow() < 2) return null;
+  const values = sh.getDataRange().getValues();
+  const head = values[0].map(String);
+  const ec = head.indexOf('Email'), fc = head.indexOf('Form');
+  for (let r = 1; r < values.length; r++) {
+    if (lower_(values[r][ec]) !== email) continue;
+    if (formKey && fc !== -1 && String(values[r][fc]) !== formKey) continue;
+    const row = {};
+    head.forEach((h, i) => { row[h] = values[r][i]; });
+    return { rowNumber: r + 1, row: row };
+  }
+  return null;
+}
+
+// Plain text only: no formulas, no control characters, capped length.
+function clean_(v) {
+  if (v === null || v === undefined) return '';
+  if (Array.isArray(v)) v = v.join(', ');
+  let s = String(v).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').trim().slice(0, MAX_TEXT);
+  if (/^[=+\-@]/.test(s)) s = "'" + s;
+  return s;
 }
 
 // ---------------------------------------------------------------- sign-in check
@@ -240,7 +457,7 @@ function addPendingAthlete_(who) {
 
 function notifyCoach_(who) {
   try {
-    const url = SpreadsheetApp.getActiveSpreadsheet().getUrl();
+    const url = ss_().getUrl();
     const label = who.name ? who.name + ' (' + who.email + ')' : who.email;
     MailApp.sendEmail({
       to: NOTIFY_EMAIL,
@@ -281,8 +498,11 @@ function log_(email, result) {
   }
 }
 
+let ss__ = null;
+function ss_() { return ss__ || (ss__ = SpreadsheetApp.openById(SHEET_ID)); }
+
 function sheet_(name) {
-  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(name);
+  const sh = ss_().getSheetByName(name);
   if (!sh) throw new Error('Missing tab "' + name + '". Run setupSheet() first.');
   return sh;
 }
@@ -298,7 +518,7 @@ function json_(obj) {
 
 // Creates the tabs and headers. Safe to run again: it never deletes data.
 function setupSheet() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = ss_();
   ensureTab_(ss, TAB_ATHLETES, ATHLETE_HEADERS, null);
   ensureTab_(ss, TAB_LINKS, LINK_HEADERS, LINK_ROWS);
   ensureTab_(ss, TAB_LOG, LOG_HEADERS, null);

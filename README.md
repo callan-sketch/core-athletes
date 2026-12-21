@@ -64,3 +64,18 @@ Neither change alters how the course sites sign people in.
 - **"Couldn't load your hub":** open the Apps Script → Executions. "Token lookup refused 403" means the Firebase API key has website restrictions that block Apps Script. Paste the error into the chat with Claude rather than loosening the key, which the courses also use.
 - **Email link not arriving:** it comes from `noreply@core-coaching-login.firebaseapp.com` and may land in spam. A custom sender domain can be set up later.
 - **Google sign-in does nothing on a phone:** the athlete is in an in-app browser (Gmail, Instagram, WhatsApp). Open in Chrome or Safari, or use the email link.
+
+## Forms: one answer, several tabs
+
+Hub forms (starting with `goals.html`) save through the `saveForm` action in `apps-script/Code.gs`.
+The `FORMS` map at the top of the forms section says where every answer goes:
+
+- `tabs`: one row per athlete, updated on each save. The same answer can be listed under
+  several tabs. For example, goals answers fill both **Goals** and **Mental**. Each form only writes its
+  own columns, so later forms (check-in, recovery, Mindset) can add columns to the same row
+  without wiping each other.
+- `lists`: one row per item (e.g. each event on **Events**), replaced on each save.
+- `athlete`: copied onto the athlete's row on **Athletes** (e.g. Discipline).
+- The full answers are also kept on **Form data**, so the form reopens with the last answers.
+
+To add a form: add an entry to `FORMS`, build the page, and redeploy as a new version.

@@ -5,6 +5,8 @@
 //    core-coaching-login) with Google before doing anything.
 //  - Lets in only emails listed on the Athletes tab with Active = Yes,
 //    plus the coach emails below.
+//  - Someone new who signs in is added to the Athletes tab with Active
+//    empty (waiting), and the coach gets an email to approve them.
 //  - Returns that athlete's hub links: the Links tab, overridden by the
 //    athlete's own Everfit and season plan links.
 //
@@ -25,6 +27,11 @@ const SITE_ORIGIN = 'https://athletes.corelearning.co.za';
 // Emails that always get in, see every tile and (later) the coach view.
 // Add the Google or email-link address you sign in with.
 const COACH_EMAILS = ['callan@wam.co.za', 'info@corelearning.co.za'];
+
+// Where "someone is waiting for approval" emails go.
+const NOTIFY_EMAIL = 'callan@wam.co.za';
+// Most new sign-ups added (and emailed about) per day.
+const MAX_NEW_PER_DAY = 25;
 
 const TAB_ATHLETES = 'Athletes';
 const TAB_LINKS = 'Links';
@@ -81,8 +88,15 @@ function handleMe_(who) {
   const active = athlete && /^(yes|y|true|1)$/i.test(String(athlete.row['Active']).trim());
 
   if (!active && !isCoach) {
-    log_(who.email, athlete ? 'inactive' : 'not on list');
-    return { ok: true, approved: false };
+    if (!athlete) {
+      const added = addPendingAthlete_(who);
+      log_(who.email, added ? 'new, waiting for approval' : 'new, not added (daily limit)');
+      return { ok: true, approved: false, status: 'pending' };
+    }
+    const said = String(athlete.row['Active']).trim();
+    const switchedOff = /^(no|n|false|0)$/i.test(said);
+    log_(who.email, switchedOff ? 'switched off' : 'waiting for approval');
+    return { ok: true, approved: false, status: switchedOff ? 'inactive' : 'pending' };
   }
 
   if (athlete) recordSignIn_(athlete, who);
@@ -139,7 +153,12 @@ function verifyIdToken_(idToken) {
   const user = (JSON.parse(res.getContentText()).users || [])[0];
   if (!user || !user.email) return null;
 
-  const out = { uid: user.localId, email: lower_(user.email), emailVerified: !!user.emailVerified };
+  const out = {
+    uid: user.localId,
+    email: lower_(user.email),
+    emailVerified: !!user.emailVerified,
+    name: String(user.displayName || '').trim().slice(0, 100)
+  };
   cache.put(key, JSON.stringify(out), 300); // 5 minutes
   return out;
 }
@@ -177,6 +196,64 @@ function recordSignIn_(athlete, who) {
     if (athlete.row['Firebase UID'] !== who.uid) set('Firebase UID', who.uid);
   } finally {
     lock.releaseLock();
+  }
+}
+
+// First sign-in by someone not on the list: add them with Active empty
+// (waiting) and email the coach. Capped per day so a stranger can't flood
+// the sheet or the inbox.
+function addPendingAthlete_(who) {
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(10000)) return false;
+  try {
+    if (findAthlete_(who.email)) return true; // another request just added them
+
+    const props = PropertiesService.getScriptProperties();
+    const today = Utilities.formatDate(new Date(), 'Africa/Johannesburg', 'yyyy-MM-dd');
+    const countKey = 'newSignups_' + today;
+    const count = Number(props.getProperty(countKey) || 0);
+    if (count >= MAX_NEW_PER_DAY) return false;
+    props.setProperty(countKey, String(count + 1));
+
+    const sh = sheet_(TAB_ATHLETES);
+    const headers = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(String);
+    const now = new Date();
+    const values = {
+      'Email': who.email,
+      'Name': who.name,
+      'Active': '',
+      'Notes': 'Signed up ' + Utilities.formatDate(now, 'Africa/Johannesburg', 'd MMM yyyy') +
+               '. Choose Yes in Active to approve.',
+      'First sign-in': now,
+      'Last sign-in': now,
+      'Firebase UID': who.uid
+    };
+    sh.appendRow(headers.map(h => (h in values ? values[h] : '')));
+    sh.getRange(sh.getLastRow(), 1, 1, headers.length).setBackground('#fdf1e8');
+
+    notifyCoach_(who);
+    return true;
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function notifyCoach_(who) {
+  try {
+    const url = SpreadsheetApp.getActiveSpreadsheet().getUrl();
+    const label = who.name ? who.name + ' (' + who.email + ')' : who.email;
+    MailApp.sendEmail({
+      to: NOTIFY_EMAIL,
+      subject: 'Core Athletes: ' + label + ' is waiting for approval',
+      body:
+        label + ' has just signed in to athletes.corelearning.co.za for the first time.\n\n' +
+        'To let them in, open the Core Athletes sheet, find their row on the Athletes tab ' +
+        '(shaded orange) and choose Yes in the Active column. Add their parent\'s email if ' +
+        'they are under 18.\n\n' +
+        'If you don\'t know them, choose No.\n\n' + url
+    });
+  } catch (err) {
+    console.warn('Notify email failed: ' + err);
   }
 }
 

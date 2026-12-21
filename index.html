@@ -202,9 +202,15 @@
       if (!res || !res.ok) throw new Error((res && res.error) || "hub-error");
 
       if (!res.approved) {
-        $("hero-sub").textContent = "Your tools open once Chris adds you to the athlete list.";
-        setStatus("You're signed in as " + user.email + ", but that email isn't on Chris's athlete list yet. If you signed in with a different email from the one you gave Chris, sign out and use that one. Otherwise, ask Chris to add you.", "info");
-        $("tiles-note").textContent = "Your tools open once Chris adds you.";
+        if (res.status === "inactive") {
+          $("hero-sub").textContent = "Your access to the hub is switched off.";
+          setStatus("You're signed in as " + user.email + ", but access for this email is switched off. If you think this is a mistake, let Chris know.", "info");
+          $("tiles-note").textContent = "";
+        } else {
+          $("hero-sub").textContent = "Thanks for signing in. Your tools open once Chris approves you.";
+          setStatus("You're signed in as " + user.email + ". Chris has been told you've signed up and will approve you soon. Once he has, refresh this page. If you're one of Chris's athletes but gave him a different email, sign out and sign in with that one.", "info");
+          $("tiles-note").textContent = "Your tools open once Chris approves you.";
+        }
         renderTiles("locked");
         document.querySelectorAll(".tile.locked").forEach(a => a.removeAttribute("href"));
         document.querySelectorAll(".tile.locked .tile-foot").forEach(f => f.innerHTML = '<i class="fa-solid fa-lock" aria-hidden="true"></i> Waiting for access');

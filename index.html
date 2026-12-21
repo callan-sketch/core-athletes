@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Core Athletes | Core Learning</title>
+<meta name="description" content="The home for Core online-coached climbers: training, season plan, goals, check-ins, mental skills and recovery in one place.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="hub.css">
+<style>
+  .hero{ background:var(--navy); padding:64px 0 72px; }
+  .hero .eyebrow{ color:rgba(247,245,241,0.6); display:block; margin-bottom:14px; }
+  .hero h1{ color:#fff; font-size:clamp(2rem, 4.4vw, 3rem); margin-bottom:16px; max-width:640px; }
+  .hero h1 em{ font-style:italic; color:var(--terracotta); font-weight:500; }
+  .hero p.sub{ color:var(--cream); opacity:0.78; font-size:1.04rem; max-width:560px; margin-bottom:28px; }
+  .hero-ctas{ display:flex; gap:14px; flex-wrap:wrap; align-items:center; min-height:48px; }
+
+  .status{ margin:-28px auto 0; position:relative; }
+  .status .notice{ box-shadow:var(--shadow); max-width:760px; }
+
+  .tiles-section{ padding:48px 0 0; }
+  .tiles-head{ display:flex; justify-content:space-between; align-items:baseline; gap:16px; margin-bottom:22px; flex-wrap:wrap; }
+  .tiles-head h2{ font-size:1.6rem; }
+  .tiles-head p{ color:var(--ink-soft); font-size:0.92rem; }
+  .tiles{ display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:18px; }
+
+  .tile{
+    background:#fff; border:1px solid var(--cream-dk); border-radius:16px;
+    padding:22px 22px 20px; display:flex; flex-direction:column; gap:10px;
+    min-height:176px; transition:transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+  }
+  .tile-icon{
+    width:42px; height:42px; border-radius:11px; display:flex; align-items:center; justify-content:center;
+    background:var(--teal-soft); color:var(--teal); font-size:1.05rem;
+  }
+  .tile h3{ font-size:1.12rem; }
+  .tile p{ color:var(--ink-soft); font-size:0.9rem; line-height:1.5; flex:1; }
+  .tile-foot{ font-size:0.84rem; font-weight:600; display:flex; align-items:center; gap:7px; }
+
+  a.tile.open:hover{ transform:translateY(-2px); box-shadow:var(--shadow); border-color:var(--teal); }
+  .tile.open .tile-foot{ color:var(--terracotta); }
+  .tile.locked .tile-icon, .tile.soon .tile-icon{ background:var(--cream); color:var(--ink-soft); }
+  .tile.locked .tile-foot, .tile.soon .tile-foot{ color:var(--ink-soft); }
+  a.tile.locked:hover{ border-color:var(--ink-soft); }
+  .tile.soon{ opacity:0.75; }
+
+  .tile.skeleton{ background:linear-gradient(90deg, #fff 0%, var(--cream) 50%, #fff 100%); }
+</style>
+</head>
+<body>
+
+<header>
+  <nav class="wrap">
+    <a href="index.html" class="logo-word"><span class="core">Core</span> <span class="accent">Athletes</span></a>
+    <div class="nav-right">
+      <span class="who hidden" id="nav-who"></span>
+      <a class="nav-btn hidden" id="nav-signin" href="login.html">Sign in</a>
+      <button class="nav-btn hidden" id="nav-signout" type="button">Sign out</button>
+    </div>
+  </nav>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <span class="eyebrow">Core online coaching</span>
+      <h1 id="hero-title">Your season, <em>all in one place</em></h1>
+      <p class="sub" id="hero-sub">Training, your season plan, goals, weekly check-ins, mental skills and recovery for climbers coached by Chris.</p>
+      <div class="hero-ctas" id="hero-ctas">
+        <a class="btn btn-primary hidden" id="hero-signin" href="login.html">Sign in <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap status">
+    <div id="status" class="notice hidden" role="status"></div>
+  </div>
+
+  <section class="tiles-section">
+    <div class="wrap">
+      <div class="tiles-head">
+        <h2>Your hub</h2>
+        <p id="tiles-note">Sign in to open your tools.</p>
+      </div>
+      <div class="tiles" id="tiles" aria-live="polite"></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="logo-word"><span class="core">Core</span> <span class="accent">Athletes</span></span>
+    <div class="footer-meta">
+      <span>&copy; <span id="year"></span> Core Learning</span>
+      <a href="mailto:info@corelearning.co.za">info@corelearning.co.za</a>
+      <a class="ig-link" href="https://www.instagram.com/core_learning_hub/" target="_blank" rel="noopener" aria-label="Core Learning on Instagram"><i class="fa-brands fa-instagram" aria-hidden="true"></i><span>@core_learning_hub</span></a>
+    </div>
+  </div>
+</footer>
+
+<script type="module">
+  import { waitForUser, callHub, logOut, setYear } from "./hub.js";
+
+  setYear();
+
+  // The tiles. Each key matches a row in the Links tab of the Core Athletes
+  // sheet (or a per-athlete column on the Athletes tab). A tile with no link
+  // shows as "Coming soon", so new tools appear by adding a link in the
+  // sheet, with no code change.
+  const TILES = [
+    { key: "training", title: "Training",           desc: "Your sessions, logged in Everfit.",              icon: "fa-dumbbell" },
+    { key: "plan",     title: "Season plan",        desc: "Phases, competitions, deloads and test dates.", icon: "fa-calendar-days" },
+    { key: "goals",    title: "Season goals",       desc: "Set and review your goals for the season.",     icon: "fa-bullseye" },
+    { key: "checkin",  title: "Weekly check-in",    desc: "A few minutes each week so your plan keeps up.", icon: "fa-clipboard-check" },
+    { key: "mindset",  title: "Mental skills",      desc: "The Mindset programme for competition days.",   icon: "fa-brain" },
+    { key: "recovery", title: "Recovery",           desc: "Recovery routines and tools.",                   icon: "fa-battery-half" },
+    { key: "testing",  title: "Testing & results",  desc: "Your assessments and progress over time.",      icon: "fa-chart-line" }
+  ];
+
+  const $ = id => document.getElementById(id);
+
+  function setStatus(text, kind = "info") {
+    const el = $("status");
+    if (!text) { el.classList.add("hidden"); return; }
+    el.className = "notice notice-" + kind;
+    el.textContent = text;
+  }
+
+  function isSafeUrl(url) {
+    if (!url) return false;
+    if (/^https:\/\//i.test(url)) return true;
+    return /^[a-z0-9_\-\/]+\.html(\?[^\s]*)?$/i.test(url); // a page on this site
+  }
+
+  // mode: "skeleton" | "locked" | "open"
+  function renderTiles(mode, links = {}) {
+    const grid = $("tiles");
+    grid.innerHTML = "";
+    TILES.forEach(t => {
+      const url = links[t.key];
+      let state = mode;
+      if (mode === "open" && !isSafeUrl(url)) state = "soon";
+
+      const el = document.createElement(state === "open" || state === "locked" ? "a" : "div");
+      el.className = "tile " + state;
+      if (state === "skeleton") { grid.appendChild(el); return; }
+
+      if (state === "open") {
+        el.href = url;
+        if (/^https:\/\//i.test(url) && !url.startsWith(window.location.origin)) {
+          el.target = "_blank"; el.rel = "noopener";
+        }
+      }
+      if (state === "locked") el.href = "login.html";
+
+      const icon = document.createElement("div");
+      icon.className = "tile-icon";
+      icon.innerHTML = '<i class="fa-solid ' + t.icon + '" aria-hidden="true"></i>';
+      const h = document.createElement("h3"); h.textContent = t.title;
+      const p = document.createElement("p"); p.textContent = t.desc;
+      const foot = document.createElement("div"); foot.className = "tile-foot";
+      foot.innerHTML = state === "open"
+        ? 'Open <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>'
+        : state === "locked"
+          ? '<i class="fa-solid fa-lock" aria-hidden="true"></i> Sign in to open'
+          : 'Coming soon';
+      el.append(icon, h, p, foot);
+      grid.appendChild(el);
+    });
+  }
+
+  function showSignedOut() {
+    $("nav-signin").classList.remove("hidden");
+    $("hero-signin").classList.remove("hidden");
+    $("tiles-note").textContent = "Sign in to open your tools.";
+    renderTiles("locked");
+  }
+
+  function showSignedIn(user, profile) {
+    const first = (profile && profile.firstName) || (user.displayName || "").split(" ")[0] || "";
+    $("nav-who").textContent = profile && profile.name ? profile.name : (user.email || "");
+    $("nav-who").classList.remove("hidden");
+    $("nav-signout").classList.remove("hidden");
+    $("hero-title").textContent = first ? "Welcome back, " + first : "Welcome back";
+    $("hero-sub").textContent = "Everything for your season is below.";
+  }
+
+  $("nav-signout").addEventListener("click", logOut);
+
+  (async () => {
+    renderTiles("skeleton");
+    const user = await waitForUser();
+    if (!user) { showSignedOut(); return; }
+
+    showSignedIn(user, null);
+    try {
+      const res = await callHub("me");
+      if (!res || !res.ok) throw new Error((res && res.error) || "hub-error");
+
+      if (!res.approved) {
+        $("hero-sub").textContent = "Your tools open once Chris adds you to the athlete list.";
+        setStatus("You're signed in as " + user.email + ", but that email isn't on Chris's athlete list yet. If you signed in with a different email from the one you gave Chris, sign out and use that one. Otherwise, ask Chris to add you.", "info");
+        $("tiles-note").textContent = "Your tools open once Chris adds you.";
+        renderTiles("locked");
+        document.querySelectorAll(".tile.locked").forEach(a => a.removeAttribute("href"));
+        document.querySelectorAll(".tile.locked .tile-foot").forEach(f => f.innerHTML = '<i class="fa-solid fa-lock" aria-hidden="true"></i> Waiting for access');
+        return;
+      }
+
+      showSignedIn(user, res.profile);
+      $("tiles-note").textContent = "Tap a tile to open it.";
+      renderTiles("open", res.links || {});
+    } catch (err) {
+      console.error(err);
+      setStatus("We couldn't load your hub just now. Check your connection and refresh the page. If it keeps happening, let Chris know.", "error");
+      $("hero-sub").textContent = "Your tools couldn't load. Refresh the page to try again.";
+      $("tiles-note").textContent = "";
+      renderTiles("locked");
+      document.querySelectorAll(".tile.locked").forEach(a => a.removeAttribute("href"));
+      document.querySelectorAll(".tile.locked .tile-foot").forEach(f => f.textContent = "Unavailable right now");
+    }
+  })();
+</script>
+</body>
+</html>

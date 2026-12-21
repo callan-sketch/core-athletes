@@ -78,6 +78,14 @@ function doPost(e) {
         return json_(handleGetForm_(who, body));
       case 'saveForm':
         return json_(handleSaveForm_(who, body));
+      case 'coachList':
+        return json_(coachOnly_(who, () => handleCoachList_()));
+      case 'coachAthlete':
+        return json_(coachOnly_(who, () => handleCoachAthlete_(body)));
+      case 'coachUpdateAthlete':
+        return json_(coachOnly_(who, () => handleCoachUpdateAthlete_(body)));
+      case 'coachSaveReview':
+        return json_(coachOnly_(who, () => handleCoachSaveReview_(body)));
       default:
         return json_({ ok: false, error: 'unknown-action' });
     }
@@ -183,6 +191,22 @@ const FORMS = {
       }
     },
     athlete: [['Discipline', 'discipline']]
+  },
+
+  // Filled in by the coach on coach.html, saved against the ATHLETE's email.
+  coachReview: {
+    tabs: {
+      'Coach review': [
+        ['Peak events', 'peakEvents'], ['Goals changed', 'goalsChanged'],
+        ['Tests needed', 'tests'], ['First block focus', 'focus'],
+        ['Review date', 'reviewDate'], ['Coach notes', 'coachNotes']
+      ],
+      'Goals': [
+        ['Coach: peak events', 'peakEvents'], ['Coach: first block focus', 'focus'],
+        ['Coach: review date', 'reviewDate']
+      ],
+      'Mental': [['Coach: peak events', 'peakEvents']]
+    }
   }
 };
 
@@ -211,12 +235,15 @@ function handleGetForm_(who, body) {
 }
 
 function handleSaveForm_(who, body) {
-  const formId = body.form;
-  const form = FORMS[formId];
-  if (!form) return { ok: false, error: 'unknown-form' };
+  if (!FORMS[body.form] || body.form === 'coachReview') return { ok: false, error: 'unknown-form' };
   const acc = access_(who);
   if (!acc.ok) return { ok: false, error: 'not-approved' };
+  return saveFormFor_(who.email, acc.name, acc.athlete, body.form, body, who.email);
+}
 
+// Writes one form's answers for one athlete (by email) to every tab it maps to.
+function saveFormFor_(email, name, athlete, formId, body, byEmail) {
+  const form = FORMS[formId];
   const answers = (body.answers && typeof body.answers === 'object') ? body.answers : {};
   const lists = (body.lists && typeof body.lists === 'object') ? body.lists : {};
   let raw = '';
@@ -227,7 +254,7 @@ function handleSaveForm_(who, body) {
   if (!lock.tryLock(20000)) return { ok: false, error: 'busy' };
   try {
     const now = new Date();
-    const base = { email: who.email, name: acc.name, now: now };
+    const base = { email: email, name: name, now: now };
 
     Object.keys(form.tabs).forEach(tab => {
       upsertRow_(tab, base, form.tabs[tab].map(c => [c[0], answers[c[1]]]));
@@ -239,21 +266,113 @@ function handleSaveForm_(who, body) {
       replaceList_(tab, base, spec.cols, items);
     });
 
-    if (acc.athlete && form.athlete) {
+    if (athlete && form.athlete) {
       const sh = sheet_(TAB_ATHLETES);
       form.athlete.forEach(c => {
         const v = clean_(answers[c[1]]);
-        const col = acc.athlete.headers.indexOf(c[0]);
-        if (v && col !== -1) sh.getRange(acc.athlete.rowNumber, col + 1).setValue(v);
+        const col = athlete.headers.indexOf(c[0]);
+        if (v && col !== -1) sh.getRange(athlete.rowNumber, col + 1).setValue(v);
       });
     }
 
     upsertRow_(TAB_FORM_DATA, base, [['Form', formId], ['Answers', raw]], formId);
-    log_(who.email, 'saved ' + formId);
+    log_(byEmail, 'saved ' + formId + (byEmail !== email ? ' for ' + email : ''));
     return { ok: true, saved: now.toISOString() };
   } finally {
     lock.releaseLock();
   }
+}
+
+// ---------------------------------------------------------------- coach view
+// Only the COACH_EMAILS can use these.
+
+const COACH_EDITABLE = ['Name', 'Parent email', 'Age group', 'Discipline', 'Active',
+  'Everfit link', 'Season plan link', 'Notes'];
+
+function coachOnly_(who, fn) {
+  if (COACH_EMAILS.map(lower_).indexOf(who.email) === -1) return { ok: false, error: 'not-coach' };
+  return fn();
+}
+
+function formUpdated_(email, formId) {
+  const f = findRow_(ss_().getSheetByName(TAB_FORM_DATA), email, formId);
+  return f ? f.row['Updated'] : '';
+}
+
+function handleCoachList_() {
+  const values = sheet_(TAB_ATHLETES).getDataRange().getValues();
+  const head = values[0].map(String);
+  const fd = ss_().getSheetByName(TAB_FORM_DATA);
+  const fdVals = fd && fd.getLastRow() > 1 ? fd.getDataRange().getValues() : [];
+  const fdHead = fdVals.length ? fdVals[0].map(String) : [];
+  const saved = {};
+  for (let r = 1; r < fdVals.length; r++) {
+    const e = lower_(fdVals[r][fdHead.indexOf('Email')]);
+    saved[e + '|' + fdVals[r][fdHead.indexOf('Form')]] = fdVals[r][fdHead.indexOf('Updated')];
+  }
+  const athletes = [];
+  for (let r = 1; r < values.length; r++) {
+    const row = {};
+    head.forEach((h, i) => { row[h] = values[r][i]; });
+    const email = lower_(row['Email']);
+    if (!email) continue;
+    athletes.push({
+      email: email, name: String(row['Name'] || ''), active: String(row['Active'] || ''),
+      ageGroup: String(row['Age group'] || ''), discipline: String(row['Discipline'] || ''),
+      lastSignIn: row['Last sign-in'] || '', goals: saved[email + '|goals'] || '',
+      review: saved[email + '|coachReview'] || ''
+    });
+  }
+  return { ok: true, athletes: athletes };
+}
+
+function handleCoachAthlete_(body) {
+  const email = lower_(body.email);
+  const athlete = findAthlete_(email);
+  if (!athlete) return { ok: false, error: 'no-athlete' };
+  const read = formId => {
+    const f = findRow_(ss_().getSheetByName(TAB_FORM_DATA), email, formId);
+    if (!f) return null;
+    try { return { answers: JSON.parse(f.row['Answers'] || 'null'), updated: f.row['Updated'] }; }
+    catch (err) { return null; }
+  };
+  const profile = {};
+  COACH_EDITABLE.concat(['Email', 'First sign-in', 'Last sign-in']).forEach(h => { profile[h] = athlete.row[h] || ''; });
+  return { ok: true, profile: profile, goals: read('goals'), review: read('coachReview') };
+}
+
+function handleCoachUpdateAthlete_(body) {
+  const email = lower_(body.email);
+  const fields = (body.fields && typeof body.fields === 'object') ? body.fields : {};
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(10000)) return { ok: false, error: 'busy' };
+  try {
+    const athlete = findAthlete_(email);
+    if (!athlete) return { ok: false, error: 'no-athlete' };
+    const sh = sheet_(TAB_ATHLETES);
+    Object.keys(fields).forEach(h => {
+      if (COACH_EDITABLE.indexOf(h) === -1) return;
+      let v = clean_(fields[h]);
+      if (h === 'Active' && ['Yes', 'No', ''].indexOf(v) === -1) return;
+      if (/link$/.test(h) && v && !/^https:\/\//i.test(v) && !/^[a-z0-9_\-\/]+\.html/i.test(v)) return;
+      const c = athlete.headers.indexOf(h);
+      if (c !== -1) sh.getRange(athlete.rowNumber, c + 1).setValue(v);
+    });
+    if (fields['Active'] === 'Yes' || fields['Active'] === 'No') {
+      sh.getRange(athlete.rowNumber, 1, 1, athlete.headers.length).setBackground(null);
+    }
+    return { ok: true };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function handleCoachSaveReview_(body) {
+  const email = lower_(body.email);
+  const athlete = findAthlete_(email);
+  if (!athlete) return { ok: false, error: 'no-athlete' };
+  const name = String(athlete.row['Name'] || '').trim();
+  return saveFormFor_(email, name, athlete, 'coachReview', body, 'coach');
 }
 
 // One row per athlete (per form, for Form data). Only this form's columns are

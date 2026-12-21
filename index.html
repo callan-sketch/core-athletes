@@ -218,6 +218,12 @@
       }
 
       showSignedIn(user, res.profile);
+      if (res.role === "coach") {
+        const a = document.createElement("a");
+        a.className = "btn btn-primary"; a.href = "coach.html";
+        a.innerHTML = 'Coach view <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>';
+        $("hero-ctas").appendChild(a);
+      }
       $("tiles-note").textContent = "Tap a tile to open it.";
       renderTiles("open", res.links || {});
     } catch (err) {

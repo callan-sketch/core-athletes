@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Coach view | Core Athletes</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="hub.css">
+<style>
+  .page{ max-width:980px; margin:0 auto; padding:28px 20px 0; }
+  .page-head{ display:flex; justify-content:space-between; align-items:flex-end; gap:16px; flex-wrap:wrap; margin-bottom:18px; }
+  .page-head h1{ font-size:clamp(1.7rem, 4vw, 2.2rem); }
+  .muted{ color:var(--ink-soft); font-size:0.9rem; }
+  .back{ display:inline-flex; align-items:center; gap:8px; color:var(--ink-soft); font-size:0.9rem; font-weight:500; margin-bottom:16px; background:none; border:none; cursor:pointer; font-family:inherit; padding:0; }
+  .back:hover{ color:var(--navy); }
+
+  .toolbar{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:14px; }
+  .toolbar input{ flex:1 1 200px; }
+  .chips{ display:flex; flex-wrap:wrap; gap:8px; }
+  .chip{ border:1.5px solid var(--cream-dk); background:#fff; color:var(--ink); cursor:pointer; padding:8px 13px; border-radius:999px; font:inherit; font-size:0.88rem; font-weight:500; line-height:1.2; }
+  .chip:hover{ border-color:var(--teal); }
+  .chip[aria-pressed="true"]{ background:var(--teal); border-color:var(--teal); color:#fff; }
+  .chip .n{ opacity:0.7; margin-left:4px; }
+
+  input[type=text], input[type=email], input[type=url], input[type=date], textarea{
+    width:100%; font:inherit; font-size:0.95rem; padding:10px 12px; border:1.5px solid var(--cream-dk); border-radius:9px; background:#fff; color:var(--ink);
+  }
+  input:focus, textarea:focus{ outline:none; border-color:var(--teal); }
+  textarea{ min-height:80px; resize:vertical; }
+
+  .list{ background:#fff; border:1px solid var(--cream-dk); border-radius:14px; overflow:hidden; }
+  .row{ display:flex; align-items:center; gap:14px; padding:14px 16px; border-bottom:1px solid var(--cream); cursor:pointer; }
+  .row:last-child{ border-bottom:none; }
+  .row:hover{ background:#fcfbf8; }
+  .row .who{ flex:1 1 auto; min-width:0; }
+  .row .who strong{ display:block; color:var(--navy); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .row .who span{ display:block; font-size:0.82rem; color:var(--ink-soft); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .badges{ display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end; }
+  .badge{ font-size:0.74rem; font-weight:600; padding:4px 9px; border-radius:999px; white-space:nowrap; }
+  .b-wait{ background:#fdf1e8; color:var(--terracotta-dk); }
+  .b-on{ background:var(--success-soft); color:var(--success); }
+  .b-off{ background:var(--cream); color:var(--ink-soft); }
+  .b-goals{ background:var(--teal-soft); color:var(--teal); }
+  .b-none{ background:var(--cream); color:var(--ink-soft); }
+  .row-actions{ display:flex; gap:6px; }
+  .mini{ padding:7px 12px; font-size:0.82rem; border-radius:8px; }
+  .btn-ghost{ background:transparent; color:var(--navy); border:1.5px solid var(--cream-dk); }
+  .btn-ghost:hover{ border-color:var(--navy); }
+  .empty{ padding:28px; text-align:center; color:var(--ink-soft); }
+  @media (max-width:620px){ .row{ flex-wrap:wrap; } .badges{ justify-content:flex-start; } }
+
+  .card{ background:#fff; border:1px solid var(--cream-dk); border-radius:14px; padding:20px; margin-bottom:18px; }
+  .card h2{ font-size:1.3rem; margin-bottom:14px; display:flex; justify-content:space-between; align-items:baseline; gap:10px; flex-wrap:wrap; }
+  .card h2 small{ font-family:'Inter', sans-serif; font-size:0.8rem; font-weight:500; color:var(--ink-soft); }
+  .grid2{ display:grid; grid-template-columns:1fr 1fr; gap:12px 16px; }
+  @media (max-width:620px){ .grid2{ grid-template-columns:1fr; } }
+  .f{ display:flex; flex-direction:column; gap:6px; }
+  .f label, .lbl{ font-size:0.82rem; font-weight:600; color:var(--navy); }
+  .full{ grid-column:1 / -1; }
+  .save-row{ display:flex; align-items:center; gap:12px; margin-top:16px; flex-wrap:wrap; }
+  .msg{ font-size:0.88rem; }
+  .msg.ok{ color:var(--success); } .msg.err{ color:var(--error); }
+
+  .top3{ display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; margin-bottom:16px; }
+  @media (max-width:620px){ .top3{ grid-template-columns:1fr; } }
+  .top3 div{ background:var(--cream); border-radius:10px; padding:12px; }
+  .top3 .lbl{ display:block; color:var(--ink-soft); font-size:0.72rem; letter-spacing:0.08em; text-transform:uppercase; margin-bottom:4px; }
+  .sec{ margin-top:18px; }
+  .sec h3{ font-family:'Inter', sans-serif; font-size:0.78rem; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:var(--ink-soft); margin-bottom:8px; }
+  table.t{ width:100%; border-collapse:collapse; font-size:0.9rem; }
+  table.t th{ text-align:left; font-weight:600; color:var(--ink-soft); font-size:0.78rem; padding:6px 8px; border-bottom:1px solid var(--cream-dk); }
+  table.t td{ padding:8px; border-bottom:1px solid var(--cream); vertical-align:top; }
+  .pri{ display:inline-block; width:24px; height:24px; line-height:24px; text-align:center; border-radius:6px; font-weight:700; font-size:0.8rem; background:var(--cream); }
+  .pri.A{ background:var(--terracotta); color:#fff; }
+  .bars{ display:grid; grid-template-columns:auto 1fr; gap:6px 12px; align-items:center; font-size:0.88rem; }
+  .bar{ display:flex; gap:3px; }
+  .bar i{ width:22px; height:10px; border-radius:3px; background:var(--cream-dk); }
+  .bar i.on{ background:var(--teal); }
+  .bar.low i.on{ background:var(--terracotta); }
+  .kv{ display:grid; grid-template-columns:180px 1fr; gap:6px 14px; font-size:0.9rem; }
+  @media (max-width:620px){ .kv{ grid-template-columns:1fr; } .kv dt{ margin-top:6px; } }
+  .kv dt{ color:var(--ink-soft); font-weight:500; }
+  .warn{ color:#9a5b12; }
+</style>
+</head>
+<body>
+
+<header>
+  <nav class="wrap">
+    <a href="index.html" class="logo-word"><span class="core">Core</span> <span class="accent">Athletes</span></a>
+    <div class="nav-right">
+      <span class="who" id="nav-who"></span>
+      <a class="nav-btn" href="index.html">Hub</a>
+      <button class="nav-btn" id="nav-signout" type="button">Sign out</button>
+    </div>
+  </nav>
+</header>
+
+<main><div class="page" id="view"><div style="padding:40px 0"><div class="spinner" style="margin:0 auto"></div></div></div></main>
+
+<footer>
+  <div class="wrap">
+    <span class="logo-word"><span class="core">Core</span> <span class="accent">Athletes</span></span>
+    <div class="footer-meta">
+      <span>&copy; <span id="year"></span> Core Learning</span>
+      <a href="mailto:info@corelearning.co.za">info@corelearning.co.za</a>
+      <a class="ig-link" href="https://www.instagram.com/core_learning_hub/" target="_blank" rel="noopener" aria-label="Core Learning on Instagram"><i class="fa-brands fa-instagram" aria-hidden="true"></i><span>@core_learning_hub</span></a>
+    </div>
+  </div>
+</footer>
+
+<script type="module">
+  import { waitForUser, callHub, logOut, setYear } from "./hub.js";
+  setYear();
+  document.getElementById("nav-signout").addEventListener("click", logOut);
+
+  const AGE = ["U12", "U14", "U16", "U18", "U20", "Open", "Masters"];
+  const TESTS = ["Finger strength", "Max pull-up", "Power", "Endurance / repeaters", "Mobility screen", "Advanced Climbing Assessment", "Injury screen"];
+  const FOCUS = ["Base / general", "Finger strength", "Max strength", "Power", "Power endurance", "Endurance", "Technique", "Mobility", "Mental skills", "Return from injury"];
+  const RATINGS = [["slab", "Slab & footwork"], ["dyno", "Dynamic & coordination"], ["steep", "Steep & power"], ["fingers", "Finger strength"],
+    ["strength", "Pull, push & core"], ["endurance", "Endurance"], ["mobility", "Mobility"], ["tactics", "Reading & tactics"], ["nerves", "Nerves & pressure"]];
+
+  const view = document.getElementById("view");
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const fmtDate = v => { if (!v) return ""; const d = new Date(v); return isNaN(d) ? String(v) : d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }); };
+  const status = a => a.active === "Yes" ? "on" : a.active === "No" ? "off" : "wait";
+
+  let athletes = [], filter = "wait", search = "";
+
+  // ------------------------------------------------------------ list
+  async function loadList() {
+    const res = await callHub("coachList");
+    if (!res || !res.ok) throw new Error((res && res.error) || "load-failed");
+    athletes = res.athletes || [];
+    if (filter === "wait" && !athletes.some(a => status(a) === "wait")) filter = "on";
+  }
+
+  function renderList(msg = "") {
+    const count = k => athletes.filter(a => k === "all" || status(a) === k).length;
+    const q = search.toLowerCase();
+    const shown = athletes
+      .filter(a => filter === "all" || status(a) === filter)
+      .filter(a => !q || (a.name + " " + a.email).toLowerCase().includes(q))
+      .sort((a, b) => (a.name || a.email).localeCompare(b.name || b.email));
+    const f = (k, label) => `<button type="button" class="chip" aria-pressed="${filter === k}" data-filter="${k}">${label}<span class="n">${count(k)}</span></button>`;
+    view.innerHTML = `
+      <div class="page-head"><div><h1>Coach view</h1><p class="muted">Your athletes, approvals, goals and reviews.</p></div></div>
+      ${msg ? `<div class="notice notice-success" style="margin-bottom:14px">${esc(msg)}</div>` : ""}
+      <div class="toolbar">
+        <div class="chips">${f("wait", "Waiting")}${f("on", "Active")}${f("off", "Switched off")}${f("all", "All")}</div>
+        <input type="text" id="search" placeholder="Search name or email" value="${esc(search)}">
+      </div>
+      <div class="list">${shown.length ? shown.map(a => {
+        const s = status(a);
+        return `<div class="row" data-open="${esc(a.email)}">
+          <div class="who"><strong>${esc(a.name || a.email)}</strong><span>${esc(a.name ? a.email : "")}${a.discipline ? (a.name ? " · " : "") + esc(a.discipline) : ""}${a.ageGroup ? " · " + esc(a.ageGroup) : ""}</span></div>
+          <div class="badges">
+            ${s === "wait" ? `<span class="badge b-wait">Waiting</span>` : s === "off" ? `<span class="badge b-off">Off</span>` : ""}
+            ${a.goals ? `<span class="badge b-goals">Goals ${esc(fmtDate(a.goals))}</span>` : `<span class="badge b-none">No goals yet</span>`}
+            ${a.review ? `<span class="badge b-on">Reviewed</span>` : (a.goals ? `<span class="badge b-wait">Needs review</span>` : "")}
+          </div>
+          ${s === "wait" ? `<div class="row-actions">
+            <button type="button" class="btn btn-primary mini" data-approve="${esc(a.email)}">Approve</button>
+            <button type="button" class="btn btn-ghost mini" data-decline="${esc(a.email)}">Decline</button></div>` : ""}
+        </div>`;
+      }).join("") : `<div class="empty">${filter === "wait" ? "Nobody is waiting for approval." : "No athletes here yet."}</div>`}</div>`;
+    const s = document.getElementById("search");
+    s.addEventListener("input", () => { search = s.value; const pos = s.selectionStart; renderList(); const n = document.getElementById("search"); n.focus(); n.setSelectionRange(pos, pos); });
+  }
+
+  async function setActive(email, value, btn) {
+    btn.disabled = true;
+    const res = await callHub("coachUpdateAthlete", { email, fields: { Active: value } });
+    if (!res || !res.ok) { btn.disabled = false; alert("That didn't save. Try again."); return; }
+    const a = athletes.find(x => x.email === email); if (a) a.active = value;
+    renderList(value === "Yes" ? `Approved ${a ? (a.name || a.email) : email}. Their tiles open next time they refresh.` : `Declined ${email}.`);
+  }
+
+  // ------------------------------------------------------------ athlete
+  async function openAthlete(email) {
+    view.innerHTML = `<div style="padding:40px 0"><div class="spinner" style="margin:0 auto"></div></div>`;
+    window.scrollTo(0, 0);
+    const res = await callHub("coachAthlete", { email });
+    if (!res || !res.ok) { view.innerHTML = `<div class="notice notice-error">Couldn't load this athlete. <a href="#" style="text-decoration:underline">Back</a></div>`; return; }
+    renderAthlete(email, res);
+  }
+
+  function chipGroup(name, options, selected, multi = true) {
+    return `<div class="chips" data-group="${name}" data-multi="${multi}">${options.map(o =>
+      `<button type="button" class="chip" aria-pressed="${(selected || []).includes(o)}" data-v="${esc(o)}">${esc(o)}</button>`).join("")}</div>`;
+  }
+  const picked = (root, name) => [...root.querySelectorAll(`[data-group="${name}"] .chip[aria-pressed="true"]`)].map(b => b.dataset.v);
+
+  function goalsHtml(g) {
+    if (!g || !g.answers) return `<p class="muted">No goals sent yet. They can fill them in from the Season goals tile.</p>`;
+    const d = g.answers, top = d.top || {};
+    const goalTxt = x => esc(x.area) + (x.target ? `: ${esc(x.target)}` : "") + (x.by ? ` <span class="muted">(by ${esc(x.by)})</span>` : "");
+    const events = (d.events || []).filter(e => e.name);
+    const list = a => (a && a.length) ? esc(a.join(", ")) : `<span class="muted">—</span>`;
+    return `
+      <div class="top3">
+        <div><span class="lbl">Result</span>${esc(top.result) || `<span class="muted">—</span>`}</div>
+        <div><span class="lbl">Skill or strength</span>${esc(top.skill) || `<span class="muted">—</span>`}</div>
+        <div><span class="lbl">Control</span>${esc(top.control) || `<span class="muted">—</span>`}</div>
+      </div>
+      <dl class="kv">
+        <dt>Discipline</dt><dd>${list(d.discipline)}</dd>
+        <dt>Days a week</dt><dd>${esc(d.days) || "—"}</dd>
+        <dt>Went well</dt><dd>${list(d.wentWell)}</dd>
+        <dt>Held back by</dt><dd>${list(d.heldBack)}</dd>
+      </dl>
+      <div class="sec"><h3>Events</h3>${events.length ? `<table class="t"><tr><th></th><th>Event</th><th>Date</th><th>Status</th><th>Realistic</th><th>Stretch</th></tr>
+        ${events.sort((a, b) => (a.date || "9").localeCompare(b.date || "9")).map(e => `<tr><td><span class="pri ${esc(e.priority)}">${esc(e.priority)}</span></td>
+          <td>${esc(e.name)}</td><td>${esc(fmtDate(e.date))}</td><td>${esc(e.status)}</td><td>${esc(e.realistic)}</td><td>${esc(e.stretch)}</td></tr>`).join("")}</table>`
+        : `<p class="muted">No events.</p>`}
+        ${(d.happyIf || []).length ? `<p style="margin-top:8px;font-size:0.9rem"><span class="muted">Happy with the day if:</span> ${esc(d.happyIf.join(", "))}</p>` : ""}</div>
+      <div class="sec"><h3>Self-rating</h3><div class="bars">${RATINGS.map(([k, label]) => {
+        const v = +(d.ratings || {})[k] || 0;
+        return `<span>${esc(label)}</span><span class="bar ${v && v <= 2 ? "low" : ""}">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= v ? "on" : ""}"></i>`).join("")}</span>`;
+      }).join("")}</div></div>
+      <div class="sec"><h3>Skill and strength goals</h3>
+        ${(d.skill || []).concat(d.strength || []).map(x => `<p style="font-size:0.92rem;margin-bottom:4px">${goalTxt(x)}</p>`).join("") || `<p class="muted">None.</p>`}</div>
+      <div class="sec"><h3>Goals they control</h3>${(d.control || []).length ? `<table class="t"><tr><th>What</th><th>How often</th><th>Sure</th></tr>
+        ${d.control.map(c => `<tr><td>${esc(c.what)}</td><td>${esc(c.often)}</td><td class="${+c.conf < 7 ? "warn" : ""}">${esc(c.conf)}/10</td></tr>`).join("")}</table>` : `<p class="muted">None.</p>`}</div>
+      <div class="sec"><h3>Real life</h3><dl class="kv">
+        <dt>Hard times</dt><dd>${list(d.hard)}</dd>
+        <dt>Likely obstacles</dt><dd>${list(d.obstacles)}</dd>
+        <dt>Needs from you</dt><dd>${list(d.needs)}</dd>
+        <dt>Notes</dt><dd>${esc(d.notes) || "—"}</dd></dl></div>`;
+  }
+
+  function renderAthlete(email, res) {
+    const p = res.profile, g = res.goals, r = (res.review && res.review.answers) || {};
+    const evNames = ((g && g.answers && g.answers.events) || []).filter(e => e.name).map(e => e.name);
+    const aNames = ((g && g.answers && g.answers.events) || []).filter(e => e.priority === "A" && e.name).map(e => e.name);
+    const peak = r.peakEvents || aNames;
+    view.innerHTML = `
+      <button type="button" class="back" data-back><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> All athletes</button>
+      <div class="page-head"><div><h1>${esc(p.Name || email)}</h1>
+        <p class="muted">${esc(email)} · last signed in ${esc(fmtDate(p["Last sign-in"]) || "never")}</p></div></div>
+
+      <form class="card" id="f-profile" novalidate>
+        <h2>Details</h2>
+        <div class="grid2">
+          <div class="f"><label for="p-name">Name</label><input type="text" id="p-name" value="${esc(p.Name)}" maxlength="100"></div>
+          <div class="f"><label for="p-parent">Parent email (under 18s)</label><input type="email" id="p-parent" value="${esc(p["Parent email"])}" maxlength="120"></div>
+          <div class="f full"><span class="lbl">Age group</span>${chipGroup("age", AGE, [p["Age group"]], false)}</div>
+          <div class="f"><label for="p-disc">Discipline</label><input type="text" id="p-disc" value="${esc(p.Discipline)}" maxlength="80"></div>
+          <div class="f"><span class="lbl">Access</span>${chipGroup("active", ["Yes", "No"], [p.Active], false)}</div>
+          <div class="f"><label for="p-everfit">Everfit link</label><input type="url" id="p-everfit" value="${esc(p["Everfit link"])}" placeholder="https://…"></div>
+          <div class="f"><label for="p-plan">Season plan link</label><input type="url" id="p-plan" value="${esc(p["Season plan link"])}" placeholder="https://…"></div>
+          <div class="f full"><label for="p-notes">Notes</label><textarea id="p-notes" maxlength="600">${esc(p.Notes)}</textarea></div>
+        </div>
+        <div class="save-row"><button type="submit" class="btn btn-primary">Save details</button><span class="msg" id="m-profile"></span></div>
+      </form>
+
+      <div class="card"><h2>Season goals <small>${g && g.updated ? "Sent " + esc(fmtDate(g.updated)) : ""}</small></h2>${goalsHtml(g)}</div>
+
+      <form class="card" id="f-review" novalidate>
+        <h2>Coach review <small>${res.review && res.review.updated ? "Saved " + esc(fmtDate(res.review.updated)) : "Go through this with them"}</small></h2>
+        <div class="f" style="margin-bottom:14px"><span class="lbl">Events to peak for</span>
+          ${evNames.length ? chipGroup("peak", evNames, peak) : `<span class="muted">No events from the athlete yet.</span>`}</div>
+        <div class="f" style="margin-bottom:14px"><span class="lbl">Tests needed before starting</span>${chipGroup("tests", TESTS, r.tests || [])}</div>
+        <div class="f" style="margin-bottom:14px"><span class="lbl">Focus of the first block (up to two)</span>${chipGroup("focus", FOCUS, r.focus || [])}</div>
+        <div class="grid2">
+          <div class="f"><label for="r-date">Date to review these goals</label><input type="date" id="r-date" value="${esc(r.reviewDate)}"></div>
+          <div class="f full"><label for="r-changed">Goals changed, and why (optional)</label><textarea id="r-changed" maxlength="600">${esc(r.goalsChanged)}</textarea></div>
+          <div class="f full"><label for="r-notes">Coach notes (optional)</label><textarea id="r-notes" maxlength="600">${esc(r.coachNotes)}</textarea></div>
+        </div>
+        <div class="save-row"><button type="submit" class="btn btn-primary">Save review</button><span class="msg" id="m-review"></span></div>
+      </form>`;
+
+    view.querySelector("[data-back]").addEventListener("click", async () => {
+      view.innerHTML = `<div style="padding:40px 0"><div class="spinner" style="margin:0 auto"></div></div>`;
+      await loadList(); renderList(); window.scrollTo(0, 0);
+    });
+
+    view.querySelectorAll("[data-group]").forEach(grp => grp.addEventListener("click", ev => {
+      const b = ev.target.closest(".chip"); if (!b) return;
+      const multi = grp.dataset.multi === "true", on = b.getAttribute("aria-pressed") === "true";
+      if (!multi) grp.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", "false"));
+      if (grp.dataset.group === "focus" && !on && picked(grp.parentElement, "focus").length >= 2) {
+        grp.querySelector('.chip[aria-pressed="true"]').setAttribute("aria-pressed", "false");
+      }
+      b.setAttribute("aria-pressed", String(!on));
+    }));
+
+    const fp = document.getElementById("f-profile");
+    fp.addEventListener("submit", async ev => {
+      ev.preventDefault();
+      const m = document.getElementById("m-profile"), btn = fp.querySelector("button[type=submit]");
+      const val = id => document.getElementById(id).value.trim();
+      for (const id of ["p-everfit", "p-plan"]) {
+        const v = val(id);
+        if (v && !/^https:\/\//i.test(v)) { m.className = "msg err"; m.textContent = "Links must start with https://"; return; }
+      }
+      btn.disabled = true; m.className = "msg"; m.textContent = "Saving…";
+      const fields = {
+        "Name": val("p-name"), "Parent email": val("p-parent"), "Discipline": val("p-disc"),
+        "Age group": picked(fp, "age")[0] || "", "Active": picked(fp, "active")[0] || "",
+        "Everfit link": val("p-everfit"), "Season plan link": val("p-plan"), "Notes": val("p-notes")
+      };
+      try {
+        const res = await callHub("coachUpdateAthlete", { email, fields });
+        if (!res || !res.ok) throw new Error();
+        m.className = "msg ok"; m.textContent = "Saved.";
+      } catch (e) { m.className = "msg err"; m.textContent = "That didn't save. Try again."; }
+      btn.disabled = false;
+    });
+
+    const fr = document.getElementById("f-review");
+    fr.addEventListener("submit", async ev => {
+      ev.preventDefault();
+      const m = document.getElementById("m-review"), btn = fr.querySelector("button[type=submit]");
+      const raw = {
+        peakEvents: picked(fr, "peak"), tests: picked(fr, "tests"), focus: picked(fr, "focus"),
+        reviewDate: document.getElementById("r-date").value,
+        goalsChanged: document.getElementById("r-changed").value.trim(),
+        coachNotes: document.getElementById("r-notes").value.trim()
+      };
+      const answers = Object.assign({}, raw, { peakEvents: raw.peakEvents.join("; "), tests: raw.tests.join(", "), focus: raw.focus.join(", ") });
+      btn.disabled = true; m.className = "msg"; m.textContent = "Saving…";
+      try {
+        const res = await callHub("coachSaveReview", { email, answers, raw });
+        if (!res || !res.ok) throw new Error();
+        m.className = "msg ok"; m.textContent = "Review saved.";
+      } catch (e) { m.className = "msg err"; m.textContent = "That didn't save. Try again."; }
+      btn.disabled = false;
+    });
+  }
+
+  // ------------------------------------------------------------ events
+  view.addEventListener("click", ev => {
+    const f = ev.target.closest("[data-filter]");
+    if (f) { filter = f.dataset.filter; renderList(); return; }
+    const ap = ev.target.closest("[data-approve]");
+    if (ap) { ev.stopPropagation(); setActive(ap.dataset.approve, "Yes", ap); return; }
+    const de = ev.target.closest("[data-decline]");
+    if (de) { ev.stopPropagation(); if (confirm("Decline " + de.dataset.decline + "? You can change this later.")) setActive(de.dataset.decline, "No", de); return; }
+    const row = ev.target.closest("[data-open]");
+    if (row) openAthlete(row.dataset.open);
+  });
+
+  // ------------------------------------------------------------ start
+  (async () => {
+    const user = await waitForUser();
+    if (!user) { location.href = "login.html"; return; }
+    document.getElementById("nav-who").textContent = user.email || "";
+    try {
+      await loadList();
+      renderList();
+    } catch (err) {
+      console.error(err);
+      view.innerHTML = err.message === "not-coach"
+        ? `<div class="notice notice-info">This page is for coaches only. <a href="index.html" style="text-decoration:underline">Back to your hub</a></div>`
+        : `<div class="notice notice-error">Couldn't load the coach view. Check your connection and refresh.</div>`;
+    }
+  })();
+</script>
+</body>
+</html>

@@ -294,11 +294,6 @@ function coachOnly_(who, fn) {
   return fn();
 }
 
-function formUpdated_(email, formId) {
-  const f = findRow_(ss_().getSheetByName(TAB_FORM_DATA), email, formId);
-  return f ? f.row['Updated'] : '';
-}
-
 function handleCoachList_() {
   const values = sheet_(TAB_ATHLETES).getDataRange().getValues();
   const head = values[0].map(String);
@@ -323,22 +318,44 @@ function handleCoachList_() {
       review: saved[email + '|coachReview'] || ''
     });
   }
+  // People who have sent a form but aren't on the Athletes tab (e.g. coaches
+  // testing the forms) still show, so nothing anyone sends goes missing.
+  const listed = {};
+  athletes.forEach(a => { listed[a.email] = true; });
+  for (let r = 1; r < fdVals.length; r++) {
+    const e = lower_(fdVals[r][fdHead.indexOf('Email')]);
+    if (!e || listed[e]) continue;
+    listed[e] = true;
+    const isCoach = COACH_EMAILS.map(lower_).indexOf(e) !== -1;
+    athletes.push({
+      email: e, name: String(fdVals[r][fdHead.indexOf('Name')] || ''), active: isCoach ? 'Coach' : '',
+      notListed: true, ageGroup: '', discipline: '', lastSignIn: '',
+      goals: saved[e + '|goals'] || '', review: saved[e + '|coachReview'] || ''
+    });
+  }
   return { ok: true, athletes: athletes };
 }
 
 function handleCoachAthlete_(body) {
   const email = lower_(body.email);
   const athlete = findAthlete_(email);
-  if (!athlete) return { ok: false, error: 'no-athlete' };
   const read = formId => {
     const f = findRow_(ss_().getSheetByName(TAB_FORM_DATA), email, formId);
     if (!f) return null;
     try { return { answers: JSON.parse(f.row['Answers'] || 'null'), updated: f.row['Updated'] }; }
     catch (err) { return null; }
   };
+  const goals = read('goals'), review = read('coachReview');
+  if (!athlete && !goals && !review) return { ok: false, error: 'no-athlete' };
   const profile = {};
-  COACH_EDITABLE.concat(['Email', 'First sign-in', 'Last sign-in']).forEach(h => { profile[h] = athlete.row[h] || ''; });
-  return { ok: true, profile: profile, goals: read('goals'), review: read('coachReview') };
+  COACH_EDITABLE.concat(['Email', 'First sign-in', 'Last sign-in']).forEach(h => { profile[h] = athlete ? (athlete.row[h] || '') : ''; });
+  if (!athlete) {
+    const f = findRow_(ss_().getSheetByName(TAB_FORM_DATA), email);
+    profile['Name'] = f ? String(f.row['Name'] || '') : '';
+    profile['Email'] = email;
+  }
+  return { ok: true, profile: profile, notListed: !athlete,
+    isCoach: COACH_EMAILS.map(lower_).indexOf(email) !== -1, goals: goals, review: review };
 }
 
 function handleCoachUpdateAthlete_(body) {
@@ -370,8 +387,12 @@ function handleCoachUpdateAthlete_(body) {
 function handleCoachSaveReview_(body) {
   const email = lower_(body.email);
   const athlete = findAthlete_(email);
-  if (!athlete) return { ok: false, error: 'no-athlete' };
-  const name = String(athlete.row['Name'] || '').trim();
+  let name = athlete ? String(athlete.row['Name'] || '').trim() : '';
+  if (!athlete) {
+    const f = findRow_(ss_().getSheetByName(TAB_FORM_DATA), email);
+    if (!f) return { ok: false, error: 'no-athlete' };
+    name = String(f.row['Name'] || '').trim();
+  }
   return saveFormFor_(email, name, athlete, 'coachReview', body, 'coach');
 }
 

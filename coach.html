@@ -127,7 +127,7 @@
   const view = document.getElementById("view");
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const fmtDate = v => { if (!v) return ""; const d = new Date(v); return isNaN(d) ? String(v) : d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }); };
-  const status = a => a.active === "Yes" ? "on" : a.active === "No" ? "off" : "wait";
+  const status = a => (a.active === "Yes" || a.active === "Coach") ? "on" : a.active === "No" ? "off" : "wait";
 
   let athletes = [], filter = "wait", search = "";
 
@@ -159,11 +159,11 @@
         return `<div class="row" data-open="${esc(a.email)}">
           <div class="who"><strong>${esc(a.name || a.email)}</strong><span>${esc(a.name ? a.email : "")}${a.discipline ? (a.name ? " · " : "") + esc(a.discipline) : ""}${a.ageGroup ? " · " + esc(a.ageGroup) : ""}</span></div>
           <div class="badges">
-            ${s === "wait" ? `<span class="badge b-wait">Waiting</span>` : s === "off" ? `<span class="badge b-off">Off</span>` : ""}
+            ${a.active === "Coach" ? `<span class="badge b-off">Coach</span>` : a.notListed ? `<span class="badge b-wait">Not on athlete list</span>` : s === "wait" ? `<span class="badge b-wait">Waiting</span>` : s === "off" ? `<span class="badge b-off">Off</span>` : ""}
             ${a.goals ? `<span class="badge b-goals">Goals ${esc(fmtDate(a.goals))}</span>` : `<span class="badge b-none">No goals yet</span>`}
             ${a.review ? `<span class="badge b-on">Reviewed</span>` : (a.goals ? `<span class="badge b-wait">Needs review</span>` : "")}
           </div>
-          ${s === "wait" ? `<div class="row-actions">
+          ${s === "wait" && !a.notListed ? `<div class="row-actions">
             <button type="button" class="btn btn-primary mini" data-approve="${esc(a.email)}">Approve</button>
             <button type="button" class="btn btn-ghost mini" data-decline="${esc(a.email)}">Decline</button></div>` : ""}
         </div>`;
@@ -243,6 +243,7 @@
       <div class="page-head"><div><h1>${esc(p.Name || email)}</h1>
         <p class="muted">${esc(email)} · last signed in ${esc(fmtDate(p["Last sign-in"]) || "never")}</p></div></div>
 
+      ${res.notListed ? `<div class="card"><h2>Details</h2><p class="muted">${res.isCoach ? "This is a coach account, so it isn't on the Athletes tab. Goals and reviews still work." : "This person isn't on the Athletes tab, so there are no details to edit."}</p></div>` : `
       <form class="card" id="f-profile" novalidate>
         <h2>Details</h2>
         <div class="grid2">
@@ -256,7 +257,7 @@
           <div class="f full"><label for="p-notes">Notes</label><textarea id="p-notes" maxlength="600">${esc(p.Notes)}</textarea></div>
         </div>
         <div class="save-row"><button type="submit" class="btn btn-primary">Save details</button><span class="msg" id="m-profile"></span></div>
-      </form>
+      </form>`}
 
       <div class="card"><h2>Season goals <small>${g && g.updated ? "Sent " + esc(fmtDate(g.updated)) : ""}</small></h2>${goalsHtml(g)}</div>
 
@@ -290,7 +291,7 @@
     }));
 
     const fp = document.getElementById("f-profile");
-    fp.addEventListener("submit", async ev => {
+    if (fp) fp.addEventListener("submit", async ev => {
       ev.preventDefault();
       const m = document.getElementById("m-profile"), btn = fp.querySelector("button[type=submit]");
       const val = id => document.getElementById(id).value.trim();

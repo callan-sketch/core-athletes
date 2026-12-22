@@ -53,7 +53,7 @@ const LINK_ROWS = [
   ['checkin', 'Weekly check-in', '', ''],
   ['mindset', 'Mental skills', '', 'Mindset app URL.'],
   ['recovery', 'Recovery', '', 'Recovery app URL.'],
-  ['testing', 'Testing & results', '', 'Leave empty until reports need a sign-in.']
+  ['testing', 'Testing & results', '', 'Leave empty: the hub results page (testing.html) is used.']
 ];
 const LOG_HEADERS = ['Time', 'Email', 'Result'];
 const LOG_MAX_ROWS = 2000;
@@ -87,6 +87,10 @@ function doPost(e) {
       case 'coachSaveReview':
         return json_(coachOnly_(who, () => handleCoachSaveReview_(body)));
       default:
+        // Actions from other script files (e.g. Assess.gs).
+        if (typeof EXTRA_ACTIONS_ !== 'undefined' && Object.prototype.hasOwnProperty.call(EXTRA_ACTIONS_, body.action)) {
+          return json_(EXTRA_ACTIONS_[body.action](who, body));
+        }
         return json_({ ok: false, error: 'unknown-action' });
     }
   } catch (err) {

@@ -18,7 +18,10 @@ Sign-in and home page for Chris's online-coached athletes.
 | `hub.js` | Shared sign-in code. **Paste the Apps Script URL into `HUB_API_URL`.** |
 | `hub.css` | Shared styles (Core Learning design). |
 | `CNAME`, `robots.txt` | Domain, and keeps the hub out of search results. |
+| `testing.html` | Testing & results: the athlete's Advanced Climbing Assessment results. Coaches open it as `testing.html?email=…`. |
+| `coach.html` | Coach view: approvals, athlete details, goals, coach review, assessment records. |
 | `apps-script/Code.gs` | Goes in the Core Athletes sheet, not on GitHub Pages (safe to keep in the repo: no secrets). |
+| `apps-script/Assess.gs` | Second file in the same Apps Script project: reads assessment results. |
 
 ## Setup, in order
 
@@ -79,3 +82,12 @@ The `FORMS` map at the top of the forms section says where every answer goes:
 - The full answers are also kept on **Form data**, so the form reopens with the last answers.
 
 To add a form: add an entry to `FORMS`, build the page, and redeploy as a new version.
+
+## Assessment results (read only)
+
+`Assess.gs` reads the **2 - Clean Data** tab of "Advanced Climbing Assessment — New Data System". It never writes to that workbook, its form or its report script.
+
+- Records under an athlete's sign-in email show on their Testing & results page automatically. If that email was used on the form for more than one person (a coach's or parent's email), only rows with the athlete's name show.
+- In the coach view, the **Assessment records** card links other records (different email, misspelt name) or marks one "Not theirs". Those choices go on the **Assessment links** tab of the Core Athletes sheet.
+- Athletes only ever see their own records. Group averages are by gender and age bracket (≤13, 14–15, 16–17, 18+), use each climber's latest result, leave out the athlete, and only show when at least 5 climbers did that test. Height, weight and other body measurements are never compared with a group.
+- If the same person sent the form twice on one day, the later one counts.

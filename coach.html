@@ -85,6 +85,17 @@
   @media (max-width:620px){ .kv{ grid-template-columns:1fr; } .kv dt{ margin-top:6px; } }
   .kv dt{ color:var(--ink-soft); font-weight:500; }
   .warn{ color:#9a5b12; }
+  .rec{ display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px 0; border-top:1px solid var(--cream); flex-wrap:wrap; }
+  .rec:first-child{ border-top:none; }
+  .rec .who{ font-size:0.9rem; }
+  .rec .who strong{ color:var(--navy); }
+  .rec .who .sub{ display:block; font-size:0.8rem; color:var(--ink-soft); }
+  .rec-btn{ border:1.5px solid var(--cream-dk); background:#fff; border-radius:8px; padding:6px 11px; font:inherit; font-size:0.82rem; font-weight:600; cursor:pointer; color:var(--navy); }
+  .rec-btn:hover{ border-color:var(--navy); }
+  .rec-btn.link{ border-color:var(--teal); color:var(--teal); }
+  .rec-btn.link:hover{ background:var(--teal-soft); }
+  .tagb{ display:inline-block; font-size:0.7rem; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; padding:2px 7px; border-radius:5px; background:var(--teal-soft); color:var(--teal); margin-left:6px; vertical-align:1px; }
+  .tagb.why{ background:#fdf1e8; color:var(--terracotta-dk); text-transform:none; letter-spacing:0; font-weight:600; }
 </style>
 </head>
 <body>
@@ -261,6 +272,9 @@
 
       <div class="card"><h2>Season goals <small>${g && g.updated ? "Sent " + esc(fmtDate(g.updated)) : ""}</small></h2>${goalsHtml(g)}</div>
 
+      <div class="card" id="c-assess"><h2>Assessment records <a class="btn btn-primary" style="padding:8px 14px;font-size:0.85rem" href="testing.html?email=${encodeURIComponent(email)}">View results</a></h2>
+        <div id="assess-body"><div class="spinner" style="margin:10px auto"></div></div></div>
+
       <form class="card" id="f-review" novalidate>
         <h2>Coach review <small>${res.review && res.review.updated ? "Saved " + esc(fmtDate(res.review.updated)) : "Go through this with them"}</small></h2>
         <div class="f" style="margin-bottom:14px"><span class="lbl">Events to peak for</span>
@@ -313,6 +327,8 @@
       btn.disabled = false;
     });
 
+    loadAssess(email);
+
     const fr = document.getElementById("f-review");
     fr.addEventListener("submit", async ev => {
       ev.preventDefault();
@@ -334,6 +350,58 @@
     });
   }
 
+  // ------------------------------------------------------------ assessment records
+  // Records from the Advanced Climbing Assessment sheet (read only). Records
+  // under the athlete's sign-in email show automatically; link any others here.
+  let assessAll = [];
+  const recWho = r => `<div class="who"><strong>${esc(r.name || "(no name)")}</strong>${r.how ? `<span class="tagb">${r.how === "auto" ? "same email" : "linked"}</span>` : ""}${r.why ? `<span class="tagb why">${esc(r.why)}</span>` : ""}
+    <span class="sub">${esc(r.email)} · ${r.tests} test${r.tests === 1 ? "" : "s"}${r.last ? ", last " + esc(fmtDate(r.last)) : ""}${r.yob ? " · born " + esc(r.yob) : ""}</span></div>`;
+  const recBtn = (r, act, label, cls = "") => `<button type="button" class="rec-btn ${cls}" data-rec-act="${act}" data-rec-email="${esc(r.email)}" data-rec-name="${esc(r.name)}">${label}</button>`;
+
+  function assessHtml(a) {
+    const linked = a.linked.length ? a.linked.map(r => `<div class="rec">${recWho(r)}${recBtn(r, r.how === "auto" ? "hide" : "reset", "Not theirs")}</div>`).join("")
+      : `<p class="muted">No records linked yet.</p>`;
+    const shared = a.shared ? `<p class="warn" style="font-size:0.88rem;margin:6px 0">This email has been used on the assessment form for more than one person, so only records with their name show automatically.</p>` : "";
+    const sug = a.suggested.length ? `<div class="sec"><h3>Might be theirs</h3>${a.suggested.map(r => `<div class="rec">${recWho(r)}${recBtn(r, "link", "Link", "link")}</div>`).join("")}</div>` : "";
+    const hid = a.hidden.length ? `<div class="sec"><h3>Marked not theirs</h3>${a.hidden.map(r => `<div class="rec">${recWho(r)}${recBtn(r, "reset", "Undo")}</div>`).join("")}</div>` : "";
+    return `${linked}${shared}${sug}${hid}
+      <div class="sec"><h3>Find another record</h3>
+        <input type="text" id="assess-q" placeholder="Search by name or email" style="width:100%;font:inherit;padding:10px 12px;border:1.5px solid var(--cream-dk);border-radius:9px">
+        <div id="assess-found"></div></div>
+      <p class="msg" id="m-assess"></p>`;
+  }
+
+  async function loadAssess(email, res) {
+    const box = document.getElementById("assess-body");
+    if (!box) return;
+    try {
+      res = res || await callHub("coachAssessmentRecords", { email });
+      if (!res || !res.ok) throw new Error();
+    } catch (e) { box.innerHTML = `<p class="msg err">Couldn't read the assessment sheet just now.</p>`; return; }
+    assessAll = res.all || [];
+    box.innerHTML = assessHtml(res);
+    const mine = new Set(res.linked.map(r => r.email + "|" + r.name));
+    const q = document.getElementById("assess-q");
+    q.addEventListener("input", () => {
+      const t = q.value.trim().toLowerCase();
+      const found = t.length < 2 ? [] : assessAll.filter(r => !mine.has(r.email + "|" + r.name) &&
+        (r.name.toLowerCase().includes(t) || r.email.includes(t))).slice(0, 8);
+      document.getElementById("assess-found").innerHTML = found.map(r => `<div class="rec">${recWho(r)}${recBtn(r, "link", "Link", "link")}</div>`).join("")
+        || (t.length >= 2 ? `<p class="muted" style="margin-top:8px">No other records match.</p>` : "");
+    });
+    box.onclick = async ev => {
+      const b = ev.target.closest("[data-rec-act]"); if (!b) return;
+      const m = document.getElementById("m-assess");
+      b.disabled = true; m.className = "msg"; m.textContent = "Saving…";
+      try {
+        const r = await callHub("coachLinkAssessment", { email, recordEmail: b.dataset.recEmail, recordName: b.dataset.recName, linkAction: b.dataset.recAct });
+        if (!r || !r.ok) throw new Error();
+        await loadAssess(email, r);
+        const m2 = document.getElementById("m-assess"); m2.className = "msg ok"; m2.textContent = "Saved.";
+      } catch (e) { m.className = "msg err"; m.textContent = "That didn't save. Try again."; b.disabled = false; }
+    };
+  }
+
   // ------------------------------------------------------------ events
   view.addEventListener("click", ev => {
     const f = ev.target.closest("[data-filter]");
@@ -353,7 +421,9 @@
     document.getElementById("nav-who").textContent = user.email || "";
     try {
       await loadList();
-      renderList();
+      const want = decodeURIComponent(location.hash.slice(1) || "");
+      if (want) { history.replaceState(null, "", "coach.html"); openAthlete(want); }
+      else renderList();
     } catch (err) {
       console.error(err);
       view.innerHTML = err.message === "not-coach"

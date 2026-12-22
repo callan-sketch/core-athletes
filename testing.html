@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Testing &amp; results | Core Athletes</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="hub.css">
+<style>
+  .page{ max-width:760px; margin:0 auto; padding:28px 20px 0; }
+  .back{ display:inline-flex; align-items:center; gap:8px; color:var(--ink-soft); font-size:0.9rem; font-weight:500; margin-bottom:18px; }
+  .back:hover{ color:var(--navy); }
+  .eyebrow{ font-size:0.78rem; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; color:var(--terracotta); margin-bottom:6px; }
+  h1{ font-size:clamp(1.7rem, 4.5vw, 2.3rem); margin-bottom:6px; }
+  .lede{ color:var(--ink-soft); margin-bottom:18px; }
+  .coach-bar{ background:var(--navy); color:#fff; border-radius:10px; padding:10px 14px; font-size:0.88rem; margin-bottom:16px; display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  .coach-bar a{ color:#fff; text-decoration:underline; }
+
+  .toolbar{ display:flex; justify-content:space-between; align-items:flex-end; gap:12px; flex-wrap:wrap; margin-bottom:16px; }
+  .dates{ display:flex; flex-wrap:wrap; gap:6px; }
+  .mini-label{ display:block; font-size:0.78rem; font-weight:600; color:var(--ink-soft); margin-bottom:6px; }
+  .chip{ border:1.5px solid var(--cream-dk); background:#fff; color:var(--ink); cursor:pointer; padding:7px 12px;
+    border-radius:999px; font:inherit; font-size:0.85rem; font-weight:500; }
+  .chip:hover{ border-color:var(--teal); }
+  .chip[aria-pressed="true"]{ background:var(--teal); border-color:var(--teal); color:#fff; }
+  .btn-ghost{ background:transparent; color:var(--navy); border:1.5px solid var(--cream-dk); }
+  .btn-ghost:hover{ border-color:var(--navy); }
+  .btn-sm{ padding:8px 14px; font-size:0.86rem; }
+
+  .context{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px; }
+  .tag{ background:var(--teal-soft); color:var(--navy); border-radius:999px; padding:5px 11px; font-size:0.8rem; }
+  .tag b{ font-weight:600; }
+
+  .card{ background:#fff; border:1px solid var(--cream-dk); border-radius:14px; padding:18px 18px 8px; margin-bottom:16px; break-inside:avoid; }
+  .card h2{ font-size:1.2rem; margin-bottom:6px; }
+  .metric{ display:grid; grid-template-columns:1fr auto; gap:4px 14px; padding:12px 0; border-top:1px solid var(--cream); }
+  .metric:first-of-type{ border-top:none; }
+  .m-label{ font-weight:600; color:var(--navy); font-size:0.95rem; }
+  .m-value{ font-family:'Fraunces', serif; font-weight:600; font-size:1.25rem; color:var(--navy); text-align:right; white-space:nowrap; }
+  .m-value small{ font-family:'Inter', sans-serif; font-size:0.75rem; font-weight:500; color:var(--ink-soft); margin-left:3px; }
+  .m-sub{ font-size:0.8rem; color:var(--ink-soft); }
+  .m-change{ font-size:0.8rem; font-weight:600; text-align:right; white-space:nowrap; }
+  .up{ color:var(--success); } .down{ color:var(--terracotta-dk); } .flat{ color:var(--ink-soft); }
+  .bars{ grid-column:1 / -1; display:grid; grid-template-columns:auto 1fr auto; gap:4px 8px; align-items:center; font-size:0.75rem; color:var(--ink-soft); margin-top:4px; }
+  .bar{ height:7px; border-radius:4px; background:var(--cream); overflow:hidden; }
+  .bar span{ display:block; height:100%; border-radius:4px; }
+  .bar .you{ background:var(--teal); } .bar .avg{ background:#b8b2a6; }
+  .spark{ grid-column:1 / -1; display:flex; align-items:center; gap:10px; font-size:0.75rem; color:var(--ink-soft); margin-top:4px; }
+  .spark svg{ flex:0 0 auto; }
+  .notes{ font-size:0.82rem; color:var(--ink-soft); background:var(--cream); border-radius:8px; padding:8px 10px; margin:4px 0 12px; }
+  .center{ text-align:center; padding:40px 0; }
+  .empty{ background:#fff; border:1px solid var(--cream-dk); border-radius:14px; padding:26px; text-align:center; }
+  .empty i{ font-size:1.8rem; color:var(--teal); margin-bottom:10px; }
+  .foot-note{ font-size:0.8rem; color:var(--ink-soft); margin:8px 0 26px; }
+
+  @media print{
+    header, footer, .back, .toolbar .btn, .coach-bar a{ display:none !important; }
+    body{ background:#fff; }
+    .page{ padding-top:0; }
+    .card{ border-color:#ddd; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <nav class="wrap">
+    <a href="index.html" class="logo-word"><span class="core">Core</span> <span class="accent">Athletes</span></a>
+    <div class="nav-right">
+      <span class="who" id="nav-who"></span>
+      <button class="nav-btn" id="nav-signout" type="button">Sign out</button>
+    </div>
+  </nav>
+</header>
+
+<main>
+  <div class="page">
+    <a class="back" id="back" href="index.html"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Back to your hub</a>
+    <div id="view"><div class="center"><div class="spinner" style="margin:0 auto"></div></div></div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="logo-word"><span class="core">Core</span> <span class="accent">Athletes</span></span>
+    <div class="footer-meta">
+      <span>&copy; <span id="year"></span> Core Learning</span>
+      <a href="mailto:info@corelearning.co.za">info@corelearning.co.za</a>
+      <a class="ig-link" href="https://www.instagram.com/core_learning_hub/" target="_blank" rel="noopener" aria-label="Core Learning on Instagram"><i class="fa-brands fa-instagram" aria-hidden="true"></i><span>@core_learning_hub</span></a>
+    </div>
+  </div>
+</footer>
+
+<script type="module">
+  import { waitForUser, callHub, logOut, setYear } from "./hub.js";
+  setYear();
+  document.getElementById("nav-signout").addEventListener("click", logOut);
+
+  const view = document.getElementById("view");
+  const coachEmail = new URLSearchParams(location.search).get("email");
+  let data = null, pick = -1;
+
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const fmt = d => { const [y, m, day] = d.split("-"); return `${+day} ${MONTHS[+m - 1]} ${y}`; };
+  const fmtShort = d => { const [y, m] = d.split("-"); return `${MONTHS[+m - 1]} ${y.slice(2)}`; };
+  const num = v => (Math.round(v * 10) / 10).toString();
+
+  function spark(points) {
+    const w = 96, h = 26, p = 3;
+    const vals = points.map(x => x.v);
+    const lo = Math.min(...vals), hi = Math.max(...vals), span = hi - lo || 1;
+    const xy = points.map((x, i) => [p + (i * (w - 2 * p)) / (points.length - 1), h - p - ((x.v - lo) * (h - 2 * p)) / span]);
+    const path = xy.map((c, i) => (i ? "L" : "M") + c[0].toFixed(1) + " " + c[1].toFixed(1)).join(" ");
+    const last = xy[xy.length - 1];
+    return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true">
+      <path d="${path}" fill="none" stroke="var(--teal)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="3" fill="var(--terracotta)"/></svg>`;
+  }
+
+  // One metric row. In "latest" mode (pick = -1) it shows the most recent
+  // result for that test, whichever session it came from.
+  function metricHtml(m) {
+    const latestMode = pick === -1;
+    const s = latestMode ? null : data.sessions[pick];
+    const v = latestMode ? data.latest.values[m.key] : s.values[m.key];
+    if (v === undefined) return "";
+    const when = latestMode ? data.latest.dates[m.key] : s.date;
+    const txt = latestMode ? data.latest.text[m.key] : s.text[m.key];
+    const unit = m.unit ? `<small>${esc(m.unit)}</small>` : "";
+    const shown = m.scale && txt ? esc(txt.split("—")[0].trim()) : num(v);
+    const upTo = data.sessions.filter(x => x.date <= when && x.values[m.key] !== undefined);
+    const prev = upTo.length >= 2 ? upTo[upTo.length - 2] : null;
+    let change = "";
+    if (prev) {
+      const d = v - prev.values[m.key];
+      const cls = !m.compare ? "flat" : d > 0 ? "up" : d < 0 ? "down" : "flat";
+      const sign = d > 0 ? "+" : d < 0 ? "−" : "±";
+      change = `<div class="m-change ${cls}">${sign}${num(Math.abs(d))} since ${esc(fmtShort(prev.date))}</div>`;
+    }
+    const desc = m.scale && txt && txt.includes("—") ? esc(txt.split("—").slice(1).join("—").trim()) : "";
+    const dated = latestMode && when !== data.sessions[data.sessions.length - 1].date ? `Tested ${esc(fmt(when))}` : "";
+    const sub = `<div class="m-sub">${[desc, dated].filter(Boolean).join(" · ")}</div>`;
+
+    let bars = "";
+    const g = data.groups[m.key];
+    if (g && latestMode) {
+      const max = Math.max(v, g.avg) * 1.15 || 1;
+      bars = `<div class="bars">
+        <span>You</span><div class="bar"><span class="you" style="width:${(100 * v / max).toFixed(1)}%"></span></div><span>${num(v)}</span>
+        <span>Avg</span><div class="bar"><span class="avg" style="width:${(100 * g.avg / max).toFixed(1)}%"></span></div><span>${num(g.avg)}</span>
+      </div>
+      <div class="m-sub" style="grid-column:1 / -1">${g.pct !== undefined ? `Better than ${g.pct}% of ` : "Average for "}${esc(data.group)} (${g.n} climbers)</div>`;
+    }
+    const pts = upTo.map(x => ({ v: x.values[m.key] }));
+    const trend = pts.length >= 2 ? `<div class="spark">${spark(pts)}<span>${pts.length} tests: ${pts.map(x => num(x.v)).join(" → ")}</span></div>` : "";
+
+    return `<div class="metric">
+      <div class="m-label">${esc(m.label)}</div><div class="m-value">${shown}${unit}</div>
+      ${sub}${change || "<div></div>"}
+      ${bars}${trend}
+    </div>`;
+  }
+
+  function render() {
+    const latestMode = pick === -1;
+    const s = latestMode ? null : data.sessions[pick];
+    const first = data.sessions[0].date.slice(0, 4);
+    const n = data.sessions.length;
+    const ctx = latestMode ? "" : Object.keys(data.context).filter(k => s.context[k])
+      .map(k => `<span class="tag"><b>${esc(data.context[k])}:</b> ${esc(s.context[k])}</span>`).join("");
+    const sections = data.sections.map(sec => {
+      const rows = sec.metrics.map(m => metricHtml(m)).join("");
+      if (!rows) return "";
+      const note = !latestMode && s.notes[sec.id] ? `<div class="notes"><i class="fa-regular fa-note-sticky" aria-hidden="true"></i> ${esc(s.notes[sec.id])}</div>` : "";
+      return `<section class="card"><h2>${esc(sec.title)}</h2>${rows}${note}</section>`;
+    }).join("");
+    const chips = [`<button type="button" class="chip" data-i="-1" aria-pressed="${latestMode}">Latest results</button>`]
+      .concat(data.sessions.map((x, i) => ({ x, i })).reverse()
+        .map(({ x, i }) => `<button type="button" class="chip" data-i="${i}" aria-pressed="${i === pick}">${esc(fmt(x.date))}</button>`)).join("");
+
+    view.innerHTML = `
+      ${coachEmail ? `<div class="coach-bar"><i class="fa-solid fa-eye" aria-hidden="true"></i> Coach view of ${esc(data.name || coachEmail)}. <a href="coach.html#${encodeURIComponent(coachEmail)}">Back to coach view</a></div>` : ""}
+      <p class="eyebrow">Advanced Climbing Assessment</p>
+      <h1>Testing &amp; results</h1>
+      <p class="lede">${esc(data.name)}${data.group ? " · " + esc(data.group) : ""} · ${n} test${n === 1 ? "" : "s"} since ${esc(first)}</p>
+      <div class="toolbar">
+        <div><span class="mini-label">Show</span><div class="dates">${chips}</div></div>
+        <button type="button" class="btn btn-ghost btn-sm" id="print"><i class="fa-solid fa-file-arrow-down" aria-hidden="true"></i> Save as PDF</button>
+      </div>
+      ${latestMode ? `<p class="m-sub" style="margin:-4px 0 14px">Your most recent result for each test. Tap a date to see that day's test and the tester's notes.</p>` : ""}
+      ${ctx ? `<div class="context">${ctx}</div>` : ""}
+      ${sections}
+      <p class="foot-note">${latestMode && data.group ? `Averages are for ${esc(data.group)} climbers tested by Core, using each climber's latest result, and only show once at least 5 climbers have done that test. Body measurements aren't compared. ` : ""}Changes compare with your previous result for that test.</p>`;
+
+    view.querySelectorAll(".chip[data-i]").forEach(b => b.addEventListener("click", () => { pick = +b.dataset.i; render(); }));
+    document.getElementById("print").addEventListener("click", () => window.print());
+  }
+
+  (async () => {
+    const user = await waitForUser();
+    if (!user) { location.href = "login.html"; return; }
+    document.getElementById("nav-who").textContent = user.email || "";
+    if (coachEmail) {
+      const back = document.getElementById("back");
+      back.href = "coach.html#" + encodeURIComponent(coachEmail);
+      back.lastChild.textContent = " Back to coach view";
+    }
+    try {
+      const res = coachEmail ? await callHub("coachAssessments", { email: coachEmail }) : await callHub("myAssessments");
+      if (!res || !res.ok) {
+        if (res && res.error === "not-approved") {
+          view.innerHTML = `<div class="notice notice-info">Your results open once Chris has approved your account. <a href="index.html" style="text-decoration:underline">Back to your hub</a></div>`;
+          return;
+        }
+        if (res && res.error === "not-coach") { location.href = "testing.html"; return; }
+        throw new Error((res && res.error) || "load-failed");
+      }
+      data = res;
+      if (!data.sessions.length) {
+        view.innerHTML = `${coachEmail ? `<div class="coach-bar">No assessment records are linked to ${esc(coachEmail)} yet. <a href="coach.html#${encodeURIComponent(coachEmail)}">Link records in the coach view</a></div>` : ""}
+          <div class="empty"><i class="fa-solid fa-chart-line" aria-hidden="true"></i>
+          <h1 style="font-size:1.5rem">No results yet</h1>
+          <p class="lede" style="margin:8px auto 0;max-width:440px">Your Advanced Climbing Assessment results will show here after your first test.
+          If you were tested with a different email address, let Chris know and he'll link them to your account.</p></div>`;
+        return;
+      }
+      pick = -1;
+      render();
+    } catch (err) {
+      console.error(err);
+      view.innerHTML = `<div class="notice notice-error">We couldn't load your results just now. Check your connection and refresh the page.</div>`;
+    }
+  })();
+</script>
+</body>
+</html>

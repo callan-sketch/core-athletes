@@ -124,7 +124,13 @@
 
   const EMAIL_KEY = "coreAthletesSignInEmail";
   // Works on athletes.corelearning.co.za and on callan-sketch.github.io/core-athletes/
-  const RETURN_URL = new URL("login.html", window.location.href).href.split("?")[0];
+  // ?next=testing.html sends people straight back to their results (e.g. from
+  // the assessment form) without opening the hub home page. Only pages on
+  // this list are allowed.
+  const NEXT_OK = ["testing.html"];
+  const nextParam = new URLSearchParams(window.location.search).get("next");
+  const NEXT = NEXT_OK.includes(nextParam) ? nextParam : "index.html";
+  const RETURN_URL = new URL("login.html", window.location.href).href.split("?")[0] + (NEXT !== "index.html" ? "?next=" + NEXT : "");
   const views = ["start", "sent", "confirm", "busy"];
   const $ = id => document.getElementById(id);
 
@@ -150,7 +156,7 @@
     if (code === "auth/account-exists-with-different-credential") return "This email already signs in another way. Try the other option.";
     return "Something went wrong signing in. Please try again.";
   }
-  function goHome() { window.location.replace("index.html"); }
+  function goHome() { window.location.replace(NEXT); }
 
   // Google
   $("google-btn").addEventListener("click", async () => {
@@ -201,7 +207,7 @@
       try { localStorage.removeItem(EMAIL_KEY); } catch (e) {}
       goHome();
     } catch (err) {
-      history.replaceState(null, "", "login.html");
+      history.replaceState(null, "", "login.html" + (NEXT !== "index.html" ? "?next=" + NEXT : ""));
       message(friendly(err));
       show("start");
     }

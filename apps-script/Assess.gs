@@ -11,6 +11,8 @@
 //    parent email). Then only the rows whose name matches the athlete do.
 //  - The coach links or hides any other record person in the coach view.
 //    Those choices go on the "Assessment links" tab of the Core Athletes sheet.
+//  - Anyone signed in (hub athlete or not) can see the records under their own
+//    verified email, e.g. from the assessment form's confirmation screen.
 //  - Athletes only ever get their own records. Group averages are only shown
 //    when the group has at least MIN_GROUP people.
 
@@ -68,14 +70,14 @@ const ASSESS_CONTEXT = { 'PullUp_Type': 'Pull-up test', 'Finger_Grip_Pos': 'Grip
 const EXTRA_ACTIONS_ = {
   myAssessments: (who) => {
     const acc = access_(who);
-    if (!acc.ok) return { ok: false, error: 'not-approved' };
-    return assessResults_(who.email, acc.name, false);
+    // Open to anyone signed in: only records under their own verified email (or linked by the coach).
+    return Object.assign(assessResults_(who.email, acc.name || who.name, false), { hubAthlete: acc.ok });
   },
   coachAssessments: (who, body) => coachOnly_(who, () => {
     const email = lower_(body.email);
     return assessResults_(email, hubName_(email), true);
   }),
-  coachAssessmentRecords: (who, body) => coachOnly_(who, () => assessRecordsFor_(lower_(body.email))),
+  assessmentWho: (who) => { const acc = access_(who); return { ok: true, hubAthlete: acc.ok, name: acc.name || who.name || '' }; }, coachAssessmentRecords: (who, body) => coachOnly_(who, () => assessRecordsFor_(lower_(body.email))),
   coachLinkAssessment: (who, body) => coachOnly_(who, () => assessLink_(who, body))
 };
 

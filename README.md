@@ -91,3 +91,5 @@ To add a form: add an entry to `FORMS`, build the page, and redeploy as a new ve
 - In the coach view, the **Assessment records** card links other records (different email, misspelt name) or marks one "Not theirs". Those choices go on the **Assessment links** tab of the Core Athletes sheet.
 - Athletes only ever see their own records. Group averages are by gender and age bracket (≤13, 14–15, 16–17, 18+), use each climber's latest result, leave out the athlete, and only show when at least 5 climbers did that test. Height, weight and other body measurements are never compared with a group.
 - If the same person sent the form twice on one day, the later one counts.
+- Anyone signed in with a verified email can open `testing.html` and see the records under that email, even if they aren't a hub athlete (e.g. coming from the assessment form). They aren't added to the Athletes tab and you aren't emailed. Hub-only links are swapped for "Back to Core Learning".
+- `login.html?next=testing.html` signs people in and sends them straight to their results instead of the hub home page.

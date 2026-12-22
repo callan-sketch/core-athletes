@@ -203,7 +203,7 @@
 
   (async () => {
     const user = await waitForUser();
-    if (!user) { location.href = "login.html"; return; }
+    if (!user) { location.href = "login.html?next=testing.html"; return; }
     document.getElementById("nav-who").textContent = user.email || "";
     if (coachEmail) {
       const back = document.getElementById("back");
@@ -221,12 +221,20 @@
         throw new Error((res && res.error) || "load-failed");
       }
       data = res;
+      // Not one of Chris's hub athletes (e.g. came from the assessment form):
+      // results only, with links back to Core Learning instead of the hub.
+      if (!coachEmail && res.hubAthlete === false) {
+        const back = document.getElementById("back");
+        back.href = "https://corelearning.co.za/";
+        back.lastChild.textContent = " Back to Core Learning";
+        document.querySelector("header .logo-word").href = "https://corelearning.co.za/";
+      }
       if (!data.sessions.length) {
         view.innerHTML = `${coachEmail ? `<div class="coach-bar">No assessment records are linked to ${esc(coachEmail)} yet. <a href="coach.html#${encodeURIComponent(coachEmail)}">Link records in the coach view</a></div>` : ""}
           <div class="empty"><i class="fa-solid fa-chart-line" aria-hidden="true"></i>
           <h1 style="font-size:1.5rem">No results yet</h1>
           <p class="lede" style="margin:8px auto 0;max-width:440px">Your Advanced Climbing Assessment results will show here after your first test.
-          If you were tested with a different email address, let Chris know and he'll link them to your account.</p></div>`;
+          If you were tested with a different email address, let Chris know at <a href="mailto:info@corelearning.co.za" style="text-decoration:underline">info@corelearning.co.za</a> and he'll link them to your account.</p></div>`;
         return;
       }
       pick = -1;

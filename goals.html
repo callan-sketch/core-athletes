@@ -128,9 +128,10 @@
     strength: ["Finger strength", "Pulling strength", "Pushing & core", "Power", "Endurance", "Mobility"],
     rateToGoal: { slab: ["skill", "Slab & footwork"], dyno: ["skill", "Dynamic moves"], steep: ["skill", "Steep climbing"], tactics: ["skill", "Route reading"],
                   fingers: ["strength", "Finger strength"], strength: ["strength", "Pulling strength"], endurance: ["strength", "Endurance"], mobility: ["strength", "Mobility"] },
-    control: ["Read every climb fully before I try it", "Warm up properly every session", "One slow breath before each attempt",
-              "Log every session in Everfit", "Do my mobility / prehab", "In bed on time on school or work nights",
-              "Eat and drink well around sessions", "Film and review one climb a week", "Try my project every session",
+    control: ["Arrive for all training sessions", "Arrive on time", "Before each session make sure you have a clear intention for that session",
+              "Warm up properly every session", "One slow breath before each attempt", "Log every session",
+              "Do my mobility / prehab", "In bed on time on school or work nights", "Eat and drink well around sessions",
+              "Read every climb fully before I try it", "Film and review one climb a week", "Try one of my projects every session",
               "Climb with intent on every attempt"],
     often: ["Every session", "Most sessions", "Weekly", "Comp days"],
     hard: ["Exams", "Holidays", "Travel", "Busy at work", "Family commitments", "None that I know of"],
@@ -145,13 +146,13 @@
 
   const STEPS = [
     { id: "you", title: "You and last season", lede: "Tap everything that fits. If you're under 18, go through this with a parent or guardian when you're done." },
-    { id: "events", title: "Your events", lede: "Add the comps or trips you plan to do. Choose no more than two or three A events, because you can't peak for everything." },
+    { id: "events", title: "Your next events (outcome goals)", lede: "Add the comps or trips you plan to do. Choose no more than two or three A events, because you can't peak for everything." },
     { id: "results", title: "Results you're aiming for", lede: "For your A events only. A placing gives you a direction. It isn't the measure of whether your season worked." },
-    { id: "rate", title: "Rate yourself now", lede: "1 is a clear weakness, 5 a real strength, compared with the climbers you compete against." },
+    { id: "rate", title: "Rate yourself now (performance goals)", lede: "1 is a clear weakness, 5 a real strength, compared with the climbers you compete against." },
     { id: "goals", title: "Skill and strength goals", lede: "Pick up to two of each. Your lowest-rated areas are marked as a suggestion." },
-    { id: "control", title: "Goals you control", lede: "Things you can do every week, whatever the results. Choose three to five." },
+    { id: "control", title: "Goals you control (process goals)", lede: "Things you can do every week, whatever the results. Choose three to five." },
     { id: "life", title: "Real life", lede: "So the plan fits around everything else." },
-    { id: "top", title: "Your top three", lede: "Choose one of each. These go at the top of your season plan." }
+    { id: "top", title: "To summarise: your top three", lede: "Choose one of each. These go at the top of your season plan." }
   ];
 
   // ------------------------------------------------------------ state
@@ -202,7 +203,6 @@
     switch (id) {
       case "you": return `<div class="card">
         ${q("Main discipline", "Tap all that apply.", chips("discipline", O.discipline))}
-        ${q("Days a week you can realistically train", "", chips("days", O.days, { multi: false }))}
         ${q("What went well last season?", "", chips("wentWell", O.wentWell))}
         ${q("What held you back most?", "Pick up to three.", chips("heldBack", O.heldBack, { max: 3 }))}
       </div>`;
@@ -271,6 +271,7 @@
       }
 
       case "life": return `<div class="card">
+        ${q("Days a week you can realistically train", "", chips("days", O.days, { multi: false }))}
         ${q("Which times will be difficult?", "", chips("hard", O.hard))}
         ${q("What's most likely to get in the way?", "Pick up to three.", chips("obstacles", O.obstacles, { max: 3 }))}
         ${q("What do you need most from your coach this season?", "Pick up to three.", chips("needs", O.needs, { max: 3 }))}
@@ -300,9 +301,7 @@
   function check(id) {
     switch (id) {
       case "you":
-        if (!d.discipline.length) return "Choose your main discipline.";
-        if (!d.days) return "Choose how many days a week you can train.";
-        return "";
+        return d.discipline.length ? "" : "Choose your main discipline.";
       case "events":
         if (d.events.some(e => !(e.name || "").trim())) return "Give each event a name, or remove it.";
         if (d.events.some(e => !e.priority)) return "Give each event a priority: A, B or C.";
@@ -311,6 +310,8 @@
         return O.ratings.every(([k]) => d.ratings[k]) ? "" : "Rate every area.";
       case "goals":
         return d.skill.length + d.strength.length ? "" : "Choose at least one skill or strength goal.";
+      case "life":
+        return d.days ? "" : "Choose how many days a week you can train.";
       case "control":
         if (d.control.length < 1) return "Choose at least one goal you control (three to five is best).";
         if (d.control.some(c => !c.often || !c.conf)) return "Choose how often and how sure you are for each one.";

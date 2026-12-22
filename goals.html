@@ -113,19 +113,19 @@
   const O = {
     discipline: ["Boulder", "Lead", "Speed", "Outdoor"],
     days: ["2", "3", "4", "5", "6+"],
-    wentWell: ["Finger strength", "Power", "Endurance", "Technique", "Route reading", "Comp nerves", "Consistency", "Stayed injury-free", "Enjoyment"],
-    heldBack: ["Finger strength", "Power", "Endurance", "Technique", "Route reading", "Nerves", "Injury or niggles", "Time / school / work", "Motivation", "Inconsistent training"],
+    wentWell: ["Finger strength", "Strength", "Power", "Endurance", "Power Endurance", "Technique", "Route reading", "Competition nerves", "Competition results", "Consistency", "Stayed injury-free", "Enjoyment"],
+    heldBack: ["Finger strength", "Strength", "Power", "Endurance", "Power Endurance", "Technique", "Route reading", "Competition nerves", "Consistency", "Stayed injury-free", "Enjoyment", "Time / school / work", "Motivation"],
     priority: ["A", "B", "C"],
-    status: ["Entered", "Hoping to qualify", "Maybe"],
+    status: ["Hoping to qualify", "Entered", "Still debating this event"],
     results: ["Win", "Podium", "Final", "Semi-final", "Top 10", "Top half", "Personal best", "Just compete"],
-    happyIf: ["Climbed my plan", "100% on every attempt", "Stayed calm", "Read every climb fully", "Fought to the top", "Enjoyed it", "Learnt something", "Proud of my effort"],
+    happyIf: ["Climbed to my plan", "Gave 100% on every attempt", "Stayed calm", "Read every climb fully", "Fought to the top", "Enjoyed it", "Learnt something", "Proud of my effort"],
     ratings: [
       ["slab", "Slab, balance & footwork"], ["dyno", "Dynamic moves & coordination"], ["steep", "Steep climbing & power"],
-      ["fingers", "Finger strength"], ["strength", "Pulling, pushing & core"], ["endurance", "Endurance & recovering on the wall"],
+      ["fingers", "Finger strength"], ["strength", "Pulling, pushing & core strength"], ["endurance", "Endurance & recovering on the wall"],
       ["mobility", "Mobility"], ["tactics", "Route reading & tactics"], ["nerves", "Handling nerves & pressure"]
     ],
-    skill: ["Slab & footwork", "Dynamic moves", "Steep climbing", "Route reading", "Comp tactics", "Onsighting", "Speed technique"],
-    strength: ["Finger strength", "Pulling strength", "Pushing & core", "Power", "Endurance", "Mobility"],
+    skill: ["Slab & footwork", "Dynamic moves", "Steep climbing", "Lead climbing strategy", "Route reading", "Comp tactics", "Onsighting", "Speed climbing technique"],
+    strength: ["Finger strength", "Pulling strength", "Pushing strength & core", "Power", "Endurance", "Power endurance", "Mobility"],
     rateToGoal: { slab: ["skill", "Slab & footwork"], dyno: ["skill", "Dynamic moves"], steep: ["skill", "Steep climbing"], tactics: ["skill", "Route reading"],
                   fingers: ["strength", "Finger strength"], strength: ["strength", "Pulling strength"], endurance: ["strength", "Endurance"], mobility: ["strength", "Mobility"] },
     control: ["Arrive for all training sessions", "Arrive on time", "Before each session make sure you have a clear intention for that session",
@@ -145,11 +145,11 @@
   })();
 
   const STEPS = [
-    { id: "you", title: "You and last season", lede: "Tap everything that fits. If you're under 18, go through this with a parent or guardian when you're done." },
+    { id: "you", title: "Your last season", lede: "Tap everything that fits. If you're under 18, go through this with a parent or guardian when you're done." },
     { id: "events", title: "Your next events (outcome goals)", lede: "Add the comps or trips you plan to do. Choose no more than two or three A events, because you can't peak for everything." },
     { id: "results", title: "Results you're aiming for", lede: "For your A events only. A placing gives you a direction. It isn't the measure of whether your season worked." },
     { id: "rate", title: "Rate yourself now (performance goals)", lede: "1 is a clear weakness, 5 a real strength, compared with the climbers you compete against." },
-    { id: "goals", title: "Skill and strength goals", lede: "Pick up to two of each. Your lowest-rated areas are marked as a suggestion." },
+    { id: "goals", title: "Skill and strength goals", lede: "List the goals you have and want to focus on for the upcoming season. Pick up to two of each. Your lowest-rated areas are marked as a suggestion." },
     { id: "control", title: "Goals you control (process goals)", lede: "Things you can do every week, whatever the results. Choose three to five." },
     { id: "life", title: "Real life", lede: "So the plan fits around everything else." },
     { id: "top", title: "To summarise: your top three", lede: "Choose one of each. These go at the top of your season plan." }
@@ -202,9 +202,9 @@
   function stepBody(id) {
     switch (id) {
       case "you": return `<div class="card">
-        ${q("Main discipline", "Tap all that apply.", chips("discipline", O.discipline))}
+        ${q("Main discipline/s", "Tap ALL that apply.", chips("discipline", O.discipline))}
         ${q("What went well last season?", "", chips("wentWell", O.wentWell))}
-        ${q("What held you back most?", "Pick up to three.", chips("heldBack", O.heldBack, { max: 3 }))}
+        ${q("What held you back the most?", "Pick up to three.", chips("heldBack", O.heldBack, { max: 3 }))}
       </div>`;
 
       case "events": return `${d.events.map((e, i) => `<div class="item">
@@ -228,7 +228,7 @@
           const i = d.events.indexOf(e);
           return `<div class="item"><div class="item-head"><strong>${esc(e.name)}</strong></div>
             <div class="q"><span class="mini-label">Realistic result</span>${chips(`events.${i}.realistic`, O.results, { multi: false, small: true })}</div>
-            <div class="q" style="margin-bottom:0"><span class="mini-label">Stretch result</span>${chips(`events.${i}.stretch`, O.results, { multi: false, small: true })}</div></div>`;
+            <div class="q" style="margin-bottom:0"><span class="mini-label">Optimistic result</span>${chips(`events.${i}.stretch`, O.results, { multi: false, small: true })}</div></div>`;
         }).join("") : `<div class="card"><span class="q-hint" style="margin:0">You haven't marked any A events. You can go back and add some, or carry on.</span></div>`}
         <div class="card">${q("If you climbed your best and still missed that placing, what would make you happy with the day?", "Tap all that apply.", chips("happyIf", O.happyIf))}</div>`;
       }
@@ -246,7 +246,7 @@
           }).join("")}</div>`)}
           ${d[kind].map((g, i) => `<div class="item"><div class="item-head"><strong>${esc(g.area)}</strong></div>
             <div class="grid2">
-              <div><span class="mini-label">Where I want to be (short)</span>${text(`${kind}.${i}.target`, kind === "skill" ? "e.g. Flash 5 of 10 slabs at my grade" : "e.g. +15 kg pull-up for 2 reps")}</div>
+              <div><span class="mini-label">Where I want to be (short to mid term goal)</span>${text(`${kind}.${i}.target`, kind === "skill" ? "e.g. Flash 5 of 10 slabs at my grade" : "e.g. +15 kg pull-up for 2 reps")}</div>
               <div><span class="mini-label">By when</span><select data-path="${kind}.${i}.by"><option value="">Choose…</option>${MONTHS.map(m => `<option${g.by === m ? " selected" : ""}>${m}</option>`).join("")}</select></div>
             </div></div>`).join("")}
         </div>`;
@@ -505,6 +505,11 @@
       if (local && local.d) { d = Object.assign(blank(), local.d); step = Math.min(local.step || 0, STEPS.length - 1); }
       else if (res.answers) { d = Object.assign(blank(), res.answers); }
       d.top = Object.assign({ result: "", skill: "", control: "" }, d.top || {});
+      // Drop answers whose option has since been renamed or removed, so nothing hidden is sent.
+      ["discipline", "wentWell", "heldBack", "happyIf", "hard", "obstacles", "needs"].forEach(k => { d[k] = (Array.isArray(d[k]) ? d[k] : []).filter(v => O[k].includes(v)); });
+      ["skill", "strength"].forEach(k => { d[k] = (Array.isArray(d[k]) ? d[k] : []).filter(g => g && O[k].includes(g.area)); });
+      (d.events || []).forEach(e => { if (!O.status.includes(e.status)) e.status = ""; });
+      if (d.top.skill && ![...d.skill, ...d.strength].some(g => g.area === d.top.skill)) d.top.skill = "";
       render();
     } catch (err) {
       console.error(err);

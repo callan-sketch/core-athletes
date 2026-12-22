@@ -224,7 +224,7 @@
         <dt>Went well</dt><dd>${list(d.wentWell)}</dd>
         <dt>Held back by</dt><dd>${list(d.heldBack)}</dd>
       </dl>
-      <div class="sec"><h3>Events</h3>${events.length ? `<table class="t"><tr><th></th><th>Event</th><th>Date</th><th>Status</th><th>Realistic</th><th>Stretch</th></tr>
+      <div class="sec"><h3>Events</h3>${events.length ? `<table class="t"><tr><th></th><th>Event</th><th>Date</th><th>Status</th><th>Realistic</th><th>Optimistic</th></tr>
         ${events.sort((a, b) => (a.date || "9").localeCompare(b.date || "9")).map(e => `<tr><td><span class="pri ${esc(e.priority)}">${esc(e.priority)}</span></td>
           <td>${esc(e.name)}</td><td>${esc(fmtDate(e.date))}</td><td>${esc(e.status)}</td><td>${esc(e.realistic)}</td><td>${esc(e.stretch)}</td></tr>`).join("")}</table>`
         : `<p class="muted">No events.</p>`}

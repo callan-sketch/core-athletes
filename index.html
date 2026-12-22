@@ -69,7 +69,7 @@
     <div class="wrap">
       <span class="eyebrow">Core online coaching</span>
       <h1 id="hero-title">Your season, <em>all in one place</em></h1>
-      <p class="sub" id="hero-sub">Training, your season plan, goals, weekly check-ins, mental skills and recovery for climbers coached by Chris.</p>
+      <p class="sub" id="hero-sub">Training, your season plan, goals, weekly check-ins, mental skills and recovery for climbers coached by the Core team.</p>
       <div class="hero-ctas" id="hero-ctas">
         <a class="btn btn-primary hidden" id="hero-signin" href="login.html">Sign in <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
       </div>
@@ -204,12 +204,12 @@
       if (!res.approved) {
         if (res.status === "inactive") {
           $("hero-sub").textContent = "Your access to the hub is switched off.";
-          setStatus("You're signed in as " + user.email + ", but access for this email is switched off. If you think this is a mistake, let Chris know.", "info");
+          setStatus("You're signed in as " + user.email + ", but access for this email is switched off. If you think this is a mistake, let your coach know.", "info");
           $("tiles-note").textContent = "";
         } else {
-          $("hero-sub").textContent = "Thanks for signing in. Your tools open once Chris approves you.";
-          setStatus("You're signed in as " + user.email + ". Chris has been told you've signed up and will approve you soon. Once he has, refresh this page. If you're one of Chris's athletes but gave him a different email, sign out and sign in with that one.", "info");
-          $("tiles-note").textContent = "Your tools open once Chris approves you.";
+          $("hero-sub").textContent = "Thanks for signing in. Your tools open once your coach approves you.";
+          setStatus("You're signed in as " + user.email + ". Your coach has been told you've signed up and will approve you soon. Once they have, refresh this page. If you gave your coach a different email, sign out and sign in with that one.", "info");
+          $("tiles-note").textContent = "Your tools open once your coach approves you.";
         }
         renderTiles("locked");
         document.querySelectorAll(".tile.locked").forEach(a => a.removeAttribute("href"));
@@ -228,7 +228,7 @@
       renderTiles("open", res.links || {});
     } catch (err) {
       console.error(err);
-      setStatus("We couldn't load your hub just now. Check your connection and refresh the page. If it keeps happening, let Chris know.", "error");
+      setStatus("We couldn't load your hub just now. Check your connection and refresh the page. If it keeps happening, let your coach know.", "error");
       $("hero-sub").textContent = "Your tools couldn't load. Refresh the page to try again.";
       $("tiles-note").textContent = "";
       renderTiles("locked");

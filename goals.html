@@ -251,7 +251,7 @@
             </div></div>`).join("")}
         </div>`;
         return block("skill", "Skill goals") + block("strength", "Strength goals") +
-          `<p class="q-hint">★ = one of your lowest-rated areas. Not sure of your starting point? Leave it, and Chris will test it with you. Please don't set body-weight goals here: talk to Chris directly instead.</p>`;
+          `<p class="q-hint">★ = one of your lowest-rated areas. Not sure of your starting point? Leave it, and your coach will test it with you. Please don't set body-weight goals here: talk to your coach directly instead.</p>`;
       }
 
       case "control": {
@@ -273,8 +273,8 @@
       case "life": return `<div class="card">
         ${q("Which times will be difficult?", "", chips("hard", O.hard))}
         ${q("What's most likely to get in the way?", "Pick up to three.", chips("obstacles", O.obstacles, { max: 3 }))}
-        ${q("What do you need most from Chris this season?", "Pick up to three.", chips("needs", O.needs, { max: 3 }))}
-        ${q("Anything else Chris should know? (optional)", "", `<textarea data-path="notes" maxlength="500" placeholder="e.g. Exams in June, family holiday in July">${esc(d.notes)}</textarea>`)}
+        ${q("What do you need most from your coach this season?", "Pick up to three.", chips("needs", O.needs, { max: 3 }))}
+        ${q("Anything else your coach should know? (optional)", "", `<textarea data-path="notes" maxlength="500" placeholder="e.g. Exams in June, family holiday in July">${esc(d.notes)}</textarea>`)}
       </div>`;
 
       case "top": {
@@ -331,7 +331,7 @@
         <p class="err" id="err" role="alert">${esc(err)}</p>
         <div class="nav-row">
           ${step ? `<button type="button" class="btn btn-ghost" data-act="prev"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Back</button>` : "<span></span>"}
-          <button type="submit" class="btn btn-primary" id="next">${step === STEPS.length - 1 ? "Send to Chris" : "Next"} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
+          <button type="submit" class="btn btn-primary" id="next">${step === STEPS.length - 1 ? "Send to your coach" : "Next"} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
         </div>
         <p class="saved-note">Your answers are kept on this device until you send them.</p>
       </form>`;
@@ -465,7 +465,7 @@
       done();
     } catch (err) {
       console.error(err);
-      btn.disabled = false; btn.innerHTML = `Send to Chris <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>`;
+      btn.disabled = false; btn.innerHTML = `Send to your coach <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>`;
       document.getElementById("err").textContent = err.message === "not-approved"
         ? "Your account hasn't been approved yet, so this can't be sent. Your answers are saved on this device."
         : "That didn't send. Check your connection and try again. Your answers are saved on this device.";
@@ -476,8 +476,8 @@
     const li = s => s ? `<li>${esc(s)}</li>` : "";
     view.innerHTML = `<div class="center">
       <div class="done-icon"><i class="fa-solid fa-check" aria-hidden="true"></i></div>
-      <h1 class="step-title">Sent to Chris</h1>
-      <p class="lede">He'll go through these with you and build them into your season plan.</p></div>
+      <h1 class="step-title">Sent to your coach</h1>
+      <p class="lede">They'll go through these with you and build them into your season plan.</p></div>
       <div class="card"><span class="q-label">Your top three</span><ul class="summary">${li(d.top.result)}${li(d.top.skill)}${li(d.top.control)}</ul></div>
       <div class="nav-row"><button type="button" class="btn btn-ghost" id="edit">Change my answers</button>
         <a class="btn btn-primary" href="index.html">Back to your hub</a></div>`;
@@ -494,7 +494,7 @@
       const res = await callHub("getForm", { form: "goals" });
       if (!res || !res.ok) {
         if (res && res.error === "not-approved") {
-          view.innerHTML = `<div class="notice notice-info">Your goals form opens once Chris has approved your account. <a href="index.html" style="text-decoration:underline">Back to your hub</a></div>`;
+          view.innerHTML = `<div class="notice notice-info">Your goals form opens once your coach has approved your account. <a href="index.html" style="text-decoration:underline">Back to your hub</a></div>`;
           return;
         }
         throw new Error((res && res.error) || "load-failed");

@@ -33,7 +33,7 @@ export const PHASES = {
   rebuild: {
     name: "Rebuild", color: "#7d9a5b", loading: true,
     focus: ["Return from injury"],
-    about: "Rebuilding after injury: gradual, symptom-guided loading back to full training. Follow your rehab exactly and tell Chris about any pain."
+    about: "Rebuilding after injury: gradual, symptom-guided loading back to full training. Follow your rehab exactly and tell your coach about any pain."
   },
   peak: {
     name: "Peak & taper", color: "#e3a72f", loading: false,

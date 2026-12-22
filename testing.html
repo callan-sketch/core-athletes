@@ -214,14 +214,14 @@
       const res = coachEmail ? await callHub("coachAssessments", { email: coachEmail }) : await callHub("myAssessments");
       if (!res || !res.ok) {
         if (res && res.error === "not-approved") {
-          view.innerHTML = `<div class="notice notice-info">Your results open once Chris has approved your account. <a href="index.html" style="text-decoration:underline">Back to your hub</a></div>`;
+          view.innerHTML = `<div class="notice notice-info">Your results open once your coach has approved your account. <a href="index.html" style="text-decoration:underline">Back to your hub</a></div>`;
           return;
         }
         if (res && res.error === "not-coach") { location.href = "testing.html"; return; }
         throw new Error((res && res.error) || "load-failed");
       }
       data = res;
-      // Not one of Chris's hub athletes (e.g. came from the assessment form):
+      // Not one of the hub's athletes (e.g. came from the assessment form):
       // results only, with links back to Core Learning instead of the hub.
       if (!coachEmail && res.hubAthlete === false) {
         const back = document.getElementById("back");
@@ -234,7 +234,7 @@
           <div class="empty"><i class="fa-solid fa-chart-line" aria-hidden="true"></i>
           <h1 style="font-size:1.5rem">No results yet</h1>
           <p class="lede" style="margin:8px auto 0;max-width:440px">Your Advanced Climbing Assessment results will show here after your first test.
-          If you were tested with a different email address, let Chris know at <a href="mailto:info@corelearning.co.za" style="text-decoration:underline">info@corelearning.co.za</a> and he'll link them to your account.</p></div>`;
+          If you were tested with a different email address, let your coach know, or email <a href="mailto:info@corelearning.co.za" style="text-decoration:underline">info@corelearning.co.za</a> and they'll be linked to your account.</p></div>`;
         return;
       }
       pick = -1;

@@ -125,7 +125,7 @@
     // This week
     let nowCard = "";
     if (after) {
-      nowCard = `<section class="card"><h2>This plan has finished</h2><p class="muted">Chris will set up your next season plan. Your goals form is a good place to start.</p></section>`;
+      nowCard = `<section class="card"><h2>This plan has finished</h2><p class="muted">Your coach will set up your next season plan. Your goals form is a good place to start.</p></section>`;
     } else if (cur) {
       const b = plan.blocks[cur.block], ph = PHASES[b.phase];
       const d = dates[cur.block];
@@ -144,7 +144,7 @@
         ${b.focus.length ? `<div class="chips">${b.focus.map(f => `<span class="chip">${esc(f)}</span>`).join("")}</div>` : ""}
         <p class="about">${esc(ph.about)}</p>
         ${notes.length ? `<div class="week-note">${notes.join("<br>")}</div>` : ""}
-        ${b.notes ? `<div class="coach-note"><strong>From Chris:</strong> ${esc(b.notes)}</div>` : ""}
+        ${b.notes ? `<div class="coach-note"><strong>From your coach:</strong> ${esc(b.notes)}</div>` : ""}
       </section>`;
     }
 
@@ -180,7 +180,7 @@
       ${upcoming.length ? `<section class="card"><h2>Coming up</h2>${upcoming.map(x => blk(x.b, x.i)).join("")}</section>` : ""}
       ${upcomingKeys.length ? `<section class="card"><h2>Key dates</h2>${upcomingKeys.map(k => `<div class="kd"><div class="when">${esc(fmtDay(k.d))}</div><div>${k.html}</div></div>`).join("")}</section>` : ""}
       <section class="card"><details><summary>Whole plan, block by block</summary><div style="margin-top:10px">${plan.blocks.map(blk).join("")}</div></details></section>
-      <p class="muted" style="margin:4px 0 26px">Your sessions are in Everfit. This plan shows the big picture: what each block is for and when the important weeks are. If something changes (injury, exams, a new competition), tell Chris so he can adjust it.</p>`;
+      <p class="muted" style="margin:4px 0 26px">Your sessions are in Everfit. This plan shows the big picture: what each block is for and when the important weeks are. If something changes (injury, exams, a new competition), tell your coach so they can adjust it.</p>`;
     document.getElementById("print").addEventListener("click", () => {
       view.querySelectorAll("details").forEach(d => d.open = true);
       window.print();
@@ -197,7 +197,7 @@
       const res = await callHub("myPlan");
       if (!res || !res.ok) {
         if (res && res.error === "not-approved") {
-          view.innerHTML = `<div class="notice notice-info">Your season plan opens once Chris has approved your account. <a href="index.html" style="text-decoration:underline">Back to your hub</a></div>`;
+          view.innerHTML = `<div class="notice notice-info">Your season plan opens once your coach has approved your account. <a href="index.html" style="text-decoration:underline">Back to your hub</a></div>`;
           return;
         }
         throw new Error((res && res.error) || "load-failed");
@@ -205,7 +205,7 @@
       if (!res.plan) {
         view.innerHTML = `<div class="empty"><i class="fa-solid fa-calendar-days" aria-hidden="true"></i>
           <h1 style="font-size:1.5rem">Your plan is on its way</h1>
-          <p class="lede" style="margin:8px auto 0;max-width:440px">Chris builds your season plan from your goals and competitions. It will show here once it's ready.
+          <p class="lede" style="margin:8px auto 0;max-width:440px">Your coach builds your season plan from your goals and competitions. It will show here once it's ready.
           If you haven't filled in your <a href="goals.html" style="text-decoration:underline">season goals</a> yet, start there.</p></div>`;
         return;
       }

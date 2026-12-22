@@ -12,7 +12,17 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <link rel="stylesheet" href="hub.css">
 <style>
-  .hero{ background:var(--navy); padding:64px 0 72px; }
+  .hero{ background:var(--navy); padding:64px 0 72px; position:relative; overflow:hidden; isolation:isolate; }
+  /* Photo on the right; the navy fades into it across the banner. */
+  .hero::before{ content:""; position:absolute; top:0; right:0; bottom:0; width:min(60%, 860px); z-index:-2;
+    background:url("img/hero-climb.jpg") center 30% / cover no-repeat; }
+  .hero .wrap{ position:relative; }
+  .hero::after{ content:""; position:absolute; inset:0; z-index:-1;
+    background:linear-gradient(90deg, var(--navy) 0%, var(--navy) 40%, rgba(27,42,58,0.82) 52%, rgba(27,42,58,0.35) 68%, rgba(27,42,58,0.05) 88%, rgba(27,42,58,0.15) 100%); }
+  @media (max-width:760px){
+    .hero::before{ width:100%; opacity:0.55; }
+    .hero::after{ background:linear-gradient(90deg, var(--navy) 0%, rgba(27,42,58,0.85) 45%, rgba(27,42,58,0.45) 100%); }
+  }
   .hero .eyebrow{ color:rgba(247,245,241,0.6); display:block; margin-bottom:14px; }
   .hero h1{ color:#fff; font-size:clamp(2rem, 4.4vw, 3rem); margin-bottom:16px; max-width:640px; }
   .hero h1 em{ font-style:italic; color:var(--terracotta); font-weight:500; }

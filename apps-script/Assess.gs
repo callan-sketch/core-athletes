@@ -66,7 +66,8 @@ const ASSESS_SECTIONS = [
 ];
 const ASSESS_CONTEXT = { 'PullUp_Type': 'Pull-up test', 'Finger_Grip_Pos': 'Grip', 'Finger_Equipment': 'Finger test kit' };
 
-// Actions added to doPost (see the default branch in Code.gs).
+// Actions added to doPost (see the default branch in Code.gs). Season plan
+// actions (myPlan, coachPlan, coachSavePlan) live in Plan.gs.
 const EXTRA_ACTIONS_ = {
   myAssessments: (who) => {
     const acc = access_(who);
@@ -78,7 +79,7 @@ const EXTRA_ACTIONS_ = {
     return assessResults_(email, hubName_(email), true);
   }),
   assessmentWho: (who) => { const acc = access_(who); return { ok: true, hubAthlete: acc.ok, name: acc.name || who.name || '' }; }, coachAssessmentRecords: (who, body) => coachOnly_(who, () => assessRecordsFor_(lower_(body.email))),
-  coachLinkAssessment: (who, body) => coachOnly_(who, () => assessLink_(who, body))
+  coachLinkAssessment: (who, body) => coachOnly_(who, () => assessLink_(who, body)), myPlan: (who) => planMine_(who), coachPlan: (who, body) => coachOnly_(who, () => planCoachGet_(lower_(body.email))), coachSavePlan: (who, body) => coachOnly_(who, () => planCoachSave_(who, body))
 };
 
 // ---------------------------------------------------------------- reading the workbook

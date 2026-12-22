@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Season plan | Core Athletes</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="hub.css">
+<style id="tl-css"></style>
+<style>
+  .page{ max-width:760px; margin:0 auto; padding:28px 20px 0; }
+  .back{ display:inline-flex; align-items:center; gap:8px; color:var(--ink-soft); font-size:0.9rem; font-weight:500; margin-bottom:18px; }
+  .back:hover{ color:var(--navy); }
+  .eyebrow{ font-size:0.78rem; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; color:var(--terracotta); margin-bottom:6px; }
+  h1{ font-size:clamp(1.7rem, 4.5vw, 2.3rem); margin-bottom:6px; }
+  .lede{ color:var(--ink-soft); margin-bottom:18px; }
+  .card{ background:#fff; border:1px solid var(--cream-dk); border-radius:14px; padding:18px; margin-bottom:16px; break-inside:avoid; }
+  .card h2{ font-size:1.2rem; margin-bottom:10px; }
+  .muted{ color:var(--ink-soft); font-size:0.88rem; }
+  .countdown{ display:flex; align-items:center; gap:16px; background:var(--navy); color:#fff; border-radius:14px; padding:16px 18px; margin-bottom:16px; }
+  .countdown .big{ font-family:'Fraunces', serif; font-size:2.2rem; font-weight:600; line-height:1; }
+  .countdown .big small{ display:block; font-family:'Inter', sans-serif; font-size:0.72rem; font-weight:500; opacity:0.75; margin-top:4px; letter-spacing:0.06em; text-transform:uppercase; }
+  .countdown .what strong{ display:block; font-size:1.05rem; }
+  .countdown .what span{ font-size:0.86rem; opacity:0.8; }
+  .now-head{ display:flex; gap:12px; align-items:flex-start; justify-content:space-between; flex-wrap:wrap; margin-bottom:8px; }
+  .phase-pill{ display:inline-flex; align-items:center; gap:8px; font-weight:700; color:var(--navy); font-size:1.15rem; font-family:'Fraunces', serif; }
+  .phase-pill i{ width:14px; height:14px; border-radius:4px; display:inline-block; }
+  .wk-tag{ font-size:0.78rem; font-weight:600; padding:4px 10px; border-radius:999px; background:var(--cream); color:var(--ink-soft); }
+  .wk-tag.deload{ background:var(--teal-soft); color:var(--teal); }
+  .wk-tag.test{ background:#fdf1e8; color:var(--terracotta-dk); }
+  .wk-tag.compete{ background:#fbe9e7; color:#c0392b; }
+  .chips{ display:flex; flex-wrap:wrap; gap:6px; margin:10px 0; }
+  .chip{ background:var(--teal-soft); color:var(--navy); border-radius:999px; padding:5px 11px; font-size:0.82rem; font-weight:500; }
+  .about{ font-size:0.94rem; line-height:1.6; }
+  .week-note{ font-size:0.9rem; background:var(--cream); border-radius:9px; padding:10px 12px; margin-top:10px; }
+  .coach-note{ font-size:0.9rem; border-left:3px solid var(--terracotta); padding:6px 0 6px 12px; margin-top:12px; }
+  .blk{ display:grid; grid-template-columns:14px 1fr auto; gap:4px 12px; padding:11px 0; border-top:1px solid var(--cream); align-items:start; }
+  .blk:first-of-type{ border-top:none; }
+  .blk i{ width:14px; height:14px; border-radius:4px; margin-top:3px; }
+  .blk strong{ color:var(--navy); }
+  .blk .d{ font-size:0.82rem; color:var(--ink-soft); text-align:right; white-space:nowrap; }
+  .blk .f{ grid-column:2 / -1; font-size:0.84rem; color:var(--ink-soft); }
+  .blk.past{ opacity:0.5; }
+  .kd{ display:flex; gap:12px; padding:9px 0; border-top:1px solid var(--cream); font-size:0.92rem; }
+  .kd:first-of-type{ border-top:none; }
+  .kd .when{ flex:0 0 74px; color:var(--ink-soft); font-size:0.84rem; padding-top:1px; }
+  .kd .pri{ display:inline-block; min-width:22px; text-align:center; border-radius:5px; font-weight:700; font-size:0.76rem; padding:1px 5px; margin-right:6px; background:var(--cream); }
+  .kd .pri.A{ background:#c0392b; color:#fff; } .kd .pri.B{ background:var(--terracotta); color:#fff; }
+  .kd .sub{ display:block; font-size:0.8rem; color:var(--ink-soft); }
+  details summary{ cursor:pointer; font-weight:600; color:var(--navy); }
+  .actions{ display:flex; justify-content:flex-end; margin-bottom:12px; }
+  .btn-ghost{ background:transparent; color:var(--navy); border:1.5px solid var(--cream-dk); }
+  .btn-sm{ padding:8px 14px; font-size:0.86rem; }
+  .empty{ background:#fff; border:1px solid var(--cream-dk); border-radius:14px; padding:26px; text-align:center; }
+  .empty i{ font-size:1.8rem; color:var(--teal); margin-bottom:10px; }
+  .center{ text-align:center; padding:40px 0; }
+  @media print{ header, footer, .back, .actions{ display:none !important; } body{ background:#fff; } .countdown{ -webkit-print-color-adjust:exact; print-color-adjust:exact; } details{ display:block; } }
+</style>
+</head>
+<body>
+
+<header>
+  <nav class="wrap">
+    <a href="index.html" class="logo-word"><span class="core">Core</span> <span class="accent">Athletes</span></a>
+    <div class="nav-right">
+      <span class="who" id="nav-who"></span>
+      <button class="nav-btn" id="nav-signout" type="button">Sign out</button>
+    </div>
+  </nav>
+</header>
+
+<main>
+  <div class="page">
+    <a class="back" href="index.html"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Back to your hub</a>
+    <div id="view"><div class="center"><div class="spinner" style="margin:0 auto"></div></div></div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="logo-word"><span class="core">Core</span> <span class="accent">Athletes</span></span>
+    <div class="footer-meta">
+      <span>&copy; <span id="year"></span> Core Learning</span>
+      <a href="mailto:info@corelearning.co.za">info@corelearning.co.za</a>
+      <a class="ig-link" href="https://www.instagram.com/core_learning_hub/" target="_blank" rel="noopener" aria-label="Core Learning on Instagram"><i class="fa-brands fa-instagram" aria-hidden="true"></i><span>@core_learning_hub</span></a>
+    </div>
+  </div>
+</footer>
+
+<script type="module">
+  import { waitForUser, callHub, logOut, setYear } from "./hub.js";
+  import { PHASES, WEEK_TEXT, expand, blockDates, timelineHtml, TIMELINE_CSS, mondayOf, parseDate, addDays, fmtDay, fmtDayYear } from "./plan-lib.js";
+  setYear();
+  document.getElementById("nav-signout").addEventListener("click", logOut);
+  document.getElementById("tl-css").textContent = TIMELINE_CSS;
+
+  const view = document.getElementById("view");
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const EVENT_TIP = { A: "Main target: you'll taper and peak for this.", B: "Important: a slightly lighter couple of days before.", C: "Practice: train through it." };
+
+  function render(plan, name, publishedAt) {
+    const weeks = expand(plan);
+    const dates = blockDates(plan);
+    const today = mondayOf(new Date());
+    const first = weeks[0], last = weeks[weeks.length - 1];
+    let cur = weeks.find(w => +w.date === +today);
+    const before = today < first.date, after = today > last.date;
+    if (before) cur = first;
+
+    // Next A event
+    const todayD = new Date(); todayD.setHours(0, 0, 0, 0);
+    const nextA = (plan.events || []).filter(e => e.priority === "A" && parseDate(e.date) >= todayD).sort((a, b) => a.date.localeCompare(b.date))[0];
+    let countdown = "";
+    if (nextA) {
+      const days = Math.round((parseDate(nextA.date) - todayD) / 864e5);
+      const big = days >= 14 ? Math.round(days / 7) : days;
+      countdown = `<div class="countdown"><div class="big">${big}<small>${days >= 14 ? "weeks" : days === 1 ? "day" : "days"} to go</small></div>
+        <div class="what"><strong>${esc(nextA.name)}</strong><span>${esc(fmtDayYear(nextA.date))} · your main target</span></div></div>`;
+    }
+
+    // This week
+    let nowCard = "";
+    if (after) {
+      nowCard = `<section class="card"><h2>This plan has finished</h2><p class="muted">Chris will set up your next season plan. Your goals form is a good place to start.</p></section>`;
+    } else if (cur) {
+      const b = plan.blocks[cur.block], ph = PHASES[b.phase];
+      const d = dates[cur.block];
+      const tag = cur.type === "deload" ? `<span class="wk-tag deload">Lighter week</span>`
+        : cur.type === "compete" ? `<span class="wk-tag compete">Competition week</span>`
+        : cur.type === "taper" ? `<span class="wk-tag">Taper week</span>` : `<span class="wk-tag">Week ${cur.weekInBlock} of ${cur.blockWeeks}</span>`;
+      const notes = [];
+      if (cur.type !== "build") notes.push(WEEK_TEXT[cur.type]);
+      if (cur.test) notes.push(WEEK_TEXT.test);
+      cur.events.forEach(e => notes.push(`<strong>${esc(e.name)}</strong> (${esc(fmtDay(e.date))}). ${esc(EVENT_TIP[e.priority] || "")}`));
+      nowCard = `<section class="card">
+        <div class="now-head"><div><div class="muted">${before ? "Your plan starts " + esc(fmtDayYear(first.date)) : "This week · " + esc(fmtDay(cur.date))}</div>
+          <div class="phase-pill"><i style="background:${ph.color}"></i>${esc(ph.name)}</div></div>
+          <div>${tag} ${cur.test ? '<span class="wk-tag test">Test week</span>' : ""}</div></div>
+        <div class="muted">Block ${cur.block + 1}: ${esc(fmtDay(d.start))} – ${esc(fmtDay(d.end))}</div>
+        ${b.focus.length ? `<div class="chips">${b.focus.map(f => `<span class="chip">${esc(f)}</span>`).join("")}</div>` : ""}
+        <p class="about">${esc(ph.about)}</p>
+        ${notes.length ? `<div class="week-note">${notes.join("<br>")}</div>` : ""}
+        ${b.notes ? `<div class="coach-note"><strong>From Chris:</strong> ${esc(b.notes)}</div>` : ""}
+      </section>`;
+    }
+
+    // Blocks list
+    const curBlock = cur ? cur.block : (after ? plan.blocks.length : 0);
+    const blk = (b, i) => {
+      const ph = PHASES[b.phase], d = dates[i];
+      const extras = [];
+      if (b.deloads.length) extras.push(`lighter: week ${b.deloads.join(", ")}`);
+      if (b.tests.length) extras.push(`test: week ${b.tests.join(", ")}`);
+      return `<div class="blk${i < curBlock ? " past" : ""}"><i style="background:${ph.color}"></i>
+        <div><strong>${esc(ph.name)}</strong> <span class="muted">· ${b.weeks} week${b.weeks === 1 ? "" : "s"}</span></div>
+        <div class="d">${esc(fmtDay(d.start))} – ${esc(fmtDay(d.end))}</div>
+        ${b.focus.length || extras.length ? `<div class="f">${esc(b.focus.join(", "))}${b.focus.length && extras.length ? " · " : ""}${esc(extras.join(" · "))}</div>` : ""}</div>`;
+    };
+    const upcoming = plan.blocks.map((b, i) => ({ b, i })).filter(x => x.i > curBlock).slice(0, 4);
+
+    // Key dates
+    const keys = [];
+    (plan.events || []).forEach(e => keys.push({ d: parseDate(e.date), html: `<span class="pri ${esc(e.priority)}">${esc(e.priority)}</span>${esc(e.name)}<span class="sub">${esc(EVENT_TIP[e.priority] || "")}</span>` }));
+    weeks.filter(w => w.test).forEach(w => keys.push({ d: w.date, html: `Testing week<span class="sub">Redo your assessment.</span>` }));
+    weeks.filter(w => w.type === "deload" && w.date >= today).slice(0, 2).forEach(w => keys.push({ d: w.date, html: `Lighter week` }));
+    const upcomingKeys = keys.filter(k => k.d >= today).sort((a, b) => a.d - b.d).slice(0, 8);
+
+    view.innerHTML = `
+      <p class="eyebrow">Season plan</p>
+      <h1>${esc(name ? name.split(" ")[0] + "'s season" : "Your season")}</h1>
+      <p class="lede">${esc(fmtDay(first.date))} – ${esc(fmtDayYear(addDays(last.date, 6)))}${publishedAt ? " · updated " + esc(fmtDay(new Date(publishedAt))) : ""}</p>
+      <div class="actions"><button type="button" class="btn btn-ghost btn-sm" id="print"><i class="fa-solid fa-file-arrow-down" aria-hidden="true"></i> Save as PDF</button></div>
+      ${countdown}
+      <section class="card"><h2>The season at a glance</h2>${timelineHtml(plan)}</section>
+      ${nowCard}
+      ${upcoming.length ? `<section class="card"><h2>Coming up</h2>${upcoming.map(x => blk(x.b, x.i)).join("")}</section>` : ""}
+      ${upcomingKeys.length ? `<section class="card"><h2>Key dates</h2>${upcomingKeys.map(k => `<div class="kd"><div class="when">${esc(fmtDay(k.d))}</div><div>${k.html}</div></div>`).join("")}</section>` : ""}
+      <section class="card"><details><summary>Whole plan, block by block</summary><div style="margin-top:10px">${plan.blocks.map(blk).join("")}</div></details></section>
+      <p class="muted" style="margin:4px 0 26px">Your sessions are in Everfit. This plan shows the big picture: what each block is for and when the important weeks are. If something changes (injury, exams, a new competition), tell Chris so he can adjust it.</p>`;
+    document.getElementById("print").addEventListener("click", () => {
+      view.querySelectorAll("details").forEach(d => d.open = true);
+      window.print();
+    });
+    const nowEl = view.querySelector(".tl-now");
+    if (nowEl) nowEl.scrollIntoView({ block: "nearest", inline: "center" });
+  }
+
+  (async () => {
+    const user = await waitForUser();
+    if (!user) { location.href = "login.html"; return; }
+    document.getElementById("nav-who").textContent = user.email || "";
+    try {
+      const res = await callHub("myPlan");
+      if (!res || !res.ok) {
+        if (res && res.error === "not-approved") {
+          view.innerHTML = `<div class="notice notice-info">Your season plan opens once Chris has approved your account. <a href="index.html" style="text-decoration:underline">Back to your hub</a></div>`;
+          return;
+        }
+        throw new Error((res && res.error) || "load-failed");
+      }
+      if (!res.plan) {
+        view.innerHTML = `<div class="empty"><i class="fa-solid fa-calendar-days" aria-hidden="true"></i>
+          <h1 style="font-size:1.5rem">Your plan is on its way</h1>
+          <p class="lede" style="margin:8px auto 0;max-width:440px">Chris builds your season plan from your goals and competitions. It will show here once it's ready.
+          If you haven't filled in your <a href="goals.html" style="text-decoration:underline">season goals</a> yet, start there.</p></div>`;
+        return;
+      }
+      render(res.plan, res.name, res.publishedAt);
+    } catch (err) {
+      console.error(err);
+      view.innerHTML = `<div class="notice notice-error">We couldn't load your plan just now. Check your connection and refresh the page.</div>`;
+    }
+  })();
+</script>
+</body>
+</html>

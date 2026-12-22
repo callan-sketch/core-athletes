@@ -272,6 +272,9 @@
 
       <div class="card"><h2>Season goals <small>${g && g.updated ? "Sent " + esc(fmtDate(g.updated)) : ""}</small></h2>${goalsHtml(g)}</div>
 
+      <div class="card" id="c-plan"><h2>Season plan <a class="btn btn-primary" style="padding:8px 14px;font-size:0.85rem" href="plan-builder.html?email=${encodeURIComponent(email)}">Open plan builder</a></h2>
+        <div id="plan-body" class="muted">Checking…</div></div>
+
       <div class="card" id="c-assess"><h2>Assessment records <a class="btn btn-primary" style="padding:8px 14px;font-size:0.85rem" href="testing.html?email=${encodeURIComponent(email)}">View results</a></h2>
         <div id="assess-body"><div class="spinner" style="margin:10px auto"></div></div></div>
 
@@ -328,6 +331,18 @@
     });
 
     loadAssess(email);
+    callHub("coachPlan", { email }).then(p => {
+      const box = document.getElementById("plan-body");
+      if (!box) return;
+      if (!p || !p.ok) { box.textContent = "Couldn't check the plan just now."; return; }
+      const fmt = v => v ? new Date(v).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : "";
+      const pub = p.published, dr = p.draft;
+      const sum = pl => pl.blocks.map(b => ({ base: "Base", strength: "Strength", power: "Power", powerEndurance: "Power endurance", rebuild: "Rebuild", peak: "Taper", compete: "Comp", recover: "Recovery" }[b.phase] + " " + b.weeks + "w")).join(" › ");
+      box.innerHTML = pub
+        ? `<strong style="color:var(--success)">Published ${esc(fmt(p.publishedAt))}.</strong> ${esc(sum(pub))}${JSON.stringify(pub) !== JSON.stringify(dr) ? ' <span class="warn">(draft has unpublished changes)</span>' : ""}`
+        : dr ? `<span class="warn">Draft saved ${esc(fmt(p.updatedAt))}, not published yet.</span> ${esc(sum(dr))}`
+        : "No plan yet. Build one from their goals and your review.";
+    }).catch(() => {});
 
     const fr = document.getElementById("f-review");
     fr.addEventListener("submit", async ev => {

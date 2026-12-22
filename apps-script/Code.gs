@@ -48,7 +48,7 @@ const ATHLETE_HEADERS = [
 const LINK_HEADERS = ['Key', 'Tile', 'URL', 'Notes'];
 const LINK_ROWS = [
   ['training', 'Training', '', 'Everfit. Per-athlete "Everfit link" on Athletes overrides this.'],
-  ['plan', 'Season plan', '', 'Usually per athlete: "Season plan link" on Athletes.'],
+  ['plan', 'Season plan', '', 'Leave empty: plan.html is used. A per-athlete "Season plan link" still overrides it.'],
   ['goals', 'Season goals', '', 'goals.html once the goals form is live.'],
   ['checkin', 'Weekly check-in', '', ''],
   ['mindset', 'Mental skills', '', 'Mindset app URL.'],

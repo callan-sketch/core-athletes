@@ -21,6 +21,10 @@ Sign-in and home page for Chris's online-coached athletes.
 | `testing.html` | Testing & results: the athlete's Advanced Climbing Assessment results. Coaches open it as `testing.html?email=…`. |
 | `coach.html` | Coach view: approvals, athlete details, goals, coach review, assessment records. |
 | `apps-script/Code.gs` | Goes in the Core Athletes sheet, not on GitHub Pages (safe to keep in the repo: no secrets). |
+| `plan.html` | Season plan: the athlete's published plan (timeline, this week, coming up, key dates). |
+| `plan-builder.html` | Coach only: build a plan from goals + coach review, edit blocks, save draft, publish. |
+| `plan-lib.js` | Shared plan logic: phase descriptions (edit the athlete-facing text here), the draft generator, timeline. |
+| `apps-script/Plan.gs` | Third file in the Apps Script project: saves and reads plans. |
 | `apps-script/Assess.gs` | Second file in the same Apps Script project: reads assessment results. |
 
 ## Setup, in order
@@ -93,3 +97,10 @@ To add a form: add an entry to `FORMS`, build the page, and redeploy as a new ve
 - If the same person sent the form twice on one day, the later one counts.
 - Anyone signed in with a verified email can open `testing.html` and see the records under that email, even if they aren't a hub athlete (e.g. coming from the assessment form). They aren't added to the Athletes tab and you aren't emailed. Hub-only links are swapped for "Back to Core Learning".
 - `login.html?next=testing.html` signs people in and sends them straight to their results instead of the hub home page.
+
+## Season plans
+
+- Coach view → athlete → **Open plan builder**. "Build draft from goals" works back from each A event (coach review peak events; otherwise the athlete's own A events): competition week, 1-week taper, 3 weeks power (boulder) or power endurance (lead), up to 4 weeks strength, base before that, 1 recovery week after. Every 4th week of a training block is lighter (every 3rd for U14 and younger). Block 1 uses the coach review's first-block focus ("Return from injury" makes it a Rebuild block). Test weeks: week 1 and the end of strength blocks, if the review lists tests.
+- Edit any block (phase, length, focus, lighter weeks, test weeks, a note for the athlete). Warnings show if an A event isn't in a Competition block or there are 6 hard weeks in a row.
+- **Save draft** keeps it private. **Publish** shows it on the athlete's Season plan tile, writes one row per block to the **Season plan** tab, and a summary to the Goals and Coach review tabs. **Take down** hides it again.
+- Events always come from the athlete's latest goals form, so a new competition shows up the next time you open the builder.

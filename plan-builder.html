@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plan builder | Core Athletes</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="hub.css">
+<style id="tl-css"></style>
+<style>
+  .page{ max-width:980px; margin:0 auto; padding:28px 20px 0; }
+  .back{ display:inline-flex; align-items:center; gap:8px; color:var(--ink-soft); font-size:0.9rem; font-weight:500; margin-bottom:16px; }
+  .back:hover{ color:var(--navy); }
+  .page-head{ display:flex; justify-content:space-between; align-items:flex-end; gap:12px; flex-wrap:wrap; margin-bottom:16px; }
+  .page-head h1{ font-size:clamp(1.6rem, 4vw, 2.1rem); }
+  .muted{ color:var(--ink-soft); font-size:0.88rem; }
+  .status{ font-size:0.8rem; font-weight:600; padding:5px 11px; border-radius:999px; background:var(--cream); color:var(--ink-soft); }
+  .status.pub{ background:var(--success-soft); color:var(--success); }
+  .status.draft{ background:#fdf1e8; color:var(--terracotta-dk); }
+  .card{ background:#fff; border:1px solid var(--cream-dk); border-radius:14px; padding:18px; margin-bottom:16px; }
+  .card h2{ font-size:1.2rem; margin-bottom:12px; display:flex; justify-content:space-between; align-items:baseline; gap:10px; flex-wrap:wrap; }
+  .card h2 small{ font-family:'Inter', sans-serif; font-size:0.8rem; font-weight:500; color:var(--ink-soft); }
+  .kv{ display:grid; grid-template-columns:150px 1fr; gap:6px 14px; font-size:0.9rem; margin-bottom:12px; }
+  .kv dt{ color:var(--ink-soft); }
+  @media (max-width:620px){ .kv{ grid-template-columns:1fr; } .kv dt{ margin-top:6px; } }
+  table.t{ width:100%; border-collapse:collapse; font-size:0.88rem; margin-bottom:12px; }
+  table.t th{ text-align:left; font-weight:600; color:var(--ink-soft); font-size:0.76rem; padding:5px 8px; border-bottom:1px solid var(--cream-dk); }
+  table.t td{ padding:7px 8px; border-bottom:1px solid var(--cream); }
+  .pri{ display:inline-block; min-width:22px; text-align:center; border-radius:5px; font-weight:700; font-size:0.76rem; padding:1px 5px; background:var(--cream); }
+  .pri.A{ background:#c0392b; color:#fff; } .pri.B{ background:var(--terracotta); color:#fff; }
+  .gen-row{ display:flex; gap:10px; align-items:flex-end; flex-wrap:wrap; }
+  .gen-row label{ font-size:0.82rem; font-weight:600; color:var(--navy); display:block; margin-bottom:4px; }
+  input[type=date], select, textarea{ font:inherit; font-size:0.92rem; padding:9px 11px; border:1.5px solid var(--cream-dk); border-radius:9px; background:#fff; color:var(--ink); }
+  textarea{ width:100%; min-height:56px; resize:vertical; }
+  .btn-ghost{ background:transparent; color:var(--navy); border:1.5px solid var(--cream-dk); }
+  .btn-ghost:hover{ border-color:var(--navy); }
+  .btn-sm{ padding:8px 13px; font-size:0.85rem; }
+  .warns{ background:#fdf1e8; color:#8a4a1f; border-radius:10px; padding:10px 14px; font-size:0.88rem; margin-top:12px; }
+  .warns li{ margin-left:18px; }
+  .ok-line{ color:var(--success); font-size:0.88rem; margin-top:10px; }
+
+  .block{ border:1px solid var(--cream-dk); border-left:6px solid var(--c); border-radius:12px; padding:14px; margin-bottom:12px; background:#fff; }
+  .block-head{ display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:10px; }
+  .block-head .num{ font-weight:700; color:var(--navy); }
+  .block-head .dates{ font-size:0.84rem; color:var(--ink-soft); flex:1 1 auto; }
+  .stepper{ display:inline-flex; align-items:center; border:1.5px solid var(--cream-dk); border-radius:9px; overflow:hidden; }
+  .stepper button{ background:#fff; border:none; width:32px; height:36px; font-size:1rem; cursor:pointer; color:var(--navy); }
+  .stepper span{ min-width:62px; text-align:center; font-size:0.88rem; font-weight:600; }
+  .icon-btn{ background:none; border:1.5px solid var(--cream-dk); border-radius:8px; width:34px; height:34px; cursor:pointer; color:var(--ink-soft); }
+  .icon-btn:hover{ color:var(--navy); border-color:var(--navy); }
+  .lbl{ font-size:0.78rem; font-weight:600; color:var(--ink-soft); margin:8px 0 5px; display:block; }
+  .chips{ display:flex; flex-wrap:wrap; gap:6px; }
+  .chip{ border:1.5px solid var(--cream-dk); background:#fff; color:var(--ink); cursor:pointer; padding:6px 11px; border-radius:999px; font:inherit; font-size:0.82rem; font-weight:500; }
+  .chip[aria-pressed="true"]{ background:var(--teal); border-color:var(--teal); color:#fff; }
+  .wkbtn{ border:1.5px solid var(--cream-dk); background:#fff; border-radius:7px; min-width:34px; height:30px; cursor:pointer; font:inherit; font-size:0.8rem; font-weight:600; color:var(--ink-soft); }
+  .wkbtn[aria-pressed="true"].dl{ background:var(--teal-soft); border-color:var(--teal); color:var(--teal); }
+  .wkbtn[aria-pressed="true"].ts{ background:#fdf1e8; border-color:var(--terracotta); color:var(--terracotta-dk); }
+  .add-block{ border:1.5px dashed var(--teal); color:var(--teal); background:transparent; width:100%; padding:11px; border-radius:10px; font:inherit; font-weight:600; cursor:pointer; }
+  .savebar{ position:sticky; bottom:0; background:rgba(247,245,241,0.96); border-top:1px solid var(--cream-dk); padding:12px 0; display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:8px; }
+  .msg{ font-size:0.88rem; } .msg.ok{ color:var(--success); } .msg.err{ color:var(--error); }
+  .center{ text-align:center; padding:40px 0; }
+</style>
+</head>
+<body>
+
+<header>
+  <nav class="wrap">
+    <a href="index.html" class="logo-word"><span class="core">Core</span> <span class="accent">Athletes</span></a>
+    <div class="nav-right">
+      <span class="who" id="nav-who"></span>
+      <a class="nav-btn" href="coach.html">Coach view</a>
+      <button class="nav-btn" id="nav-signout" type="button">Sign out</button>
+    </div>
+  </nav>
+</header>
+
+<main><div class="page"><a class="back" id="back" href="coach.html"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Back to coach view</a>
+  <div id="view"><div class="center"><div class="spinner" style="margin:0 auto"></div></div></div></div></main>
+
+<footer>
+  <div class="wrap">
+    <span class="logo-word"><span class="core">Core</span> <span class="accent">Athletes</span></span>
+    <div class="footer-meta"><span>&copy; <span id="year"></span> Core Learning</span><a href="mailto:info@corelearning.co.za">info@corelearning.co.za</a></div>
+  </div>
+</footer>
+
+<script type="module">
+  import { waitForUser, callHub, logOut, setYear } from "./hub.js";
+  import { PHASES, PHASE_ORDER, FOCUS, generate, warnings, blockDates, timelineHtml, TIMELINE_CSS, nextMonday, parseDate, mondayOf, fmtISO, fmtDay } from "./plan-lib.js";
+  setYear();
+  document.getElementById("nav-signout").addEventListener("click", logOut);
+  document.getElementById("tl-css").textContent = TIMELINE_CSS;
+
+  const view = document.getElementById("view");
+  const email = new URLSearchParams(location.search).get("email") || "";
+  document.getElementById("back").href = "coach.html#" + encodeURIComponent(email);
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const arr = v => Array.isArray(v) ? v : (v ? String(v).split(/[;,]\s*/).filter(Boolean) : []);
+
+  let athlete = null, stored = null, plan = null, dirty = false;
+
+  // What the goals form and coach review say. Coach's peak events become the A
+  // events; an athlete's A event the coach didn't pick drops to B.
+  function inputsFromGoals() {
+    const g = (athlete.goals && athlete.goals.answers) || {};
+    const r = (athlete.review && athlete.review.answers) || {};
+    const peaks = arr(r.peakEvents);
+    const events = (g.events || []).filter(e => e && e.name && parseDate(e.date)).map(e => ({
+      name: e.name, date: e.date,
+      priority: peaks.length ? (peaks.includes(e.name) ? "A" : (e.priority === "A" ? "B" : (e.priority || "C"))) : (e.priority || "C")
+    }));
+    return {
+      events,
+      discipline: arr(g.discipline).join(", ") || athlete.profile.Discipline || "",
+      ageGroup: athlete.profile["Age group"] || "",
+      firstFocus: arr(r.focus),
+      tests: arr(r.tests),
+      peaksFromCoach: peaks.length > 0
+    };
+  }
+
+  function statusHtml() {
+    if (!stored || (!stored.draft && !stored.published)) return `<span class="status">No plan yet</span>`;
+    if (stored.published) {
+      const same = JSON.stringify(stored.published) === JSON.stringify(stored.draft);
+      return `<span class="status pub">Published ${esc(fmtDay(new Date(stored.publishedAt)))}</span>${!same || dirty ? ' <span class="status draft">Unpublished changes</span>' : ""}`;
+    }
+    return `<span class="status draft">Draft, not published</span>`;
+  }
+
+  function goalsCard(inp) {
+    const g = athlete.goals && athlete.goals.answers;
+    const evRows = inp.events.slice().sort((a, b) => a.date.localeCompare(b.date))
+      .map(e => `<tr><td><span class="pri ${esc(e.priority)}">${esc(e.priority)}</span></td><td>${esc(e.name)}</td><td>${esc(fmtDay(e.date))}</td></tr>`).join("");
+    return `<section class="card"><h2>From their goals <small>${g ? "" : "No goals form yet"}</small></h2>
+      <dl class="kv">
+        <dt>Discipline</dt><dd>${esc(inp.discipline) || "—"}</dd>
+        <dt>Age group</dt><dd>${esc(inp.ageGroup) || "—"}${/^U1[0-4]$/.test(inp.ageGroup) ? " · blocks of 3 weeks (2 hard + 1 lighter)" : ""}</dd>
+        <dt>First block focus</dt><dd>${esc(inp.firstFocus.join(", ")) || "—"}</dd>
+        <dt>Tests needed</dt><dd>${esc(inp.tests.join(", ")) || "—"}</dd>
+      </dl>
+      ${evRows ? `<table class="t"><tr><th></th><th>Event</th><th>Date</th></tr>${evRows}</table>` : `<p class="muted" style="margin-bottom:12px">No events with dates yet.</p>`}
+      <p class="muted" style="margin-bottom:12px">${inp.peaksFromCoach ? "A events are the peak events from your coach review." : "No coach review yet, so the athlete's own A events are used."}</p>
+      <div class="gen-row">
+        <div><label for="start">Plan starts (Monday)</label><input type="date" id="start" value="${esc(plan ? plan.start : nextMonday())}"></div>
+        <button type="button" class="btn btn-primary" id="gen">${plan ? "Rebuild from goals" : "Build draft from goals"}</button>
+      </div>
+    </section>`;
+  }
+
+  function blockHtml(b, i, dates) {
+    const ph = PHASES[b.phase];
+    const loading = ph.loading;
+    const wk = (cls, list) => Array.from({ length: b.weeks }, (_, k) => k + 1)
+      .map(n => `<button type="button" class="wkbtn ${cls}" data-act="${cls}" data-i="${i}" data-w="${n}" aria-pressed="${list.includes(n)}">${n}</button>`).join("");
+    return `<div class="block" style="--c:${ph.color}">
+      <div class="block-head">
+        <span class="num">${i + 1}</span>
+        <select data-act="phase" data-i="${i}" aria-label="Phase">${PHASE_ORDER.map(p => `<option value="${p}"${p === b.phase ? " selected" : ""}>${esc(PHASES[p].name)}</option>`).join("")}</select>
+        <span class="stepper"><button type="button" data-act="weeks" data-i="${i}" data-d="-1" aria-label="One week fewer">−</button><span>${b.weeks} wk${b.weeks === 1 ? "" : "s"}</span><button type="button" data-act="weeks" data-i="${i}" data-d="1" aria-label="One week more">+</button></span>
+        <span class="dates">${esc(fmtDay(dates[i].start))} – ${esc(fmtDay(dates[i].end))}</span>
+        <button type="button" class="icon-btn" data-act="up" data-i="${i}" title="Move up" aria-label="Move up"${i === 0 ? " disabled" : ""}><i class="fa-solid fa-arrow-up"></i></button>
+        <button type="button" class="icon-btn" data-act="down" data-i="${i}" title="Move down" aria-label="Move down"${i === plan.blocks.length - 1 ? " disabled" : ""}><i class="fa-solid fa-arrow-down"></i></button>
+        <button type="button" class="icon-btn" data-act="del" data-i="${i}" title="Delete block" aria-label="Delete block"><i class="fa-solid fa-trash"></i></button>
+      </div>
+      <span class="lbl">Focus (up to 2)</span>
+      <div class="chips">${FOCUS.map(f => `<button type="button" class="chip" data-act="focus" data-i="${i}" data-v="${esc(f)}" aria-pressed="${b.focus.includes(f)}">${esc(f)}</button>`).join("")}</div>
+      ${loading ? `<span class="lbl">Lighter weeks</span><div class="chips">${wk("dl", b.deloads)}</div>` : ""}
+      <span class="lbl">Test weeks</span><div class="chips">${wk("ts", b.tests)}</div>
+      <span class="lbl">Note for the athlete (optional)</span>
+      <textarea data-act="notes" data-i="${i}" maxlength="400" placeholder="e.g. Keep finger work to 2 sessions a week while exams are on.">${esc(b.notes)}</textarea>
+    </div>`;
+  }
+
+  function render() {
+    const inp = inputsFromGoals();
+    let body = "";
+    if (plan) {
+      plan.events = inp.events; // always the latest events from goals and review
+      const dates = blockDates(plan);
+      const w = warnings(plan);
+      body = `<section class="card"><h2>Timeline <small>${esc(fmtDay(parseDate(plan.start)))} – ${esc(fmtDay(dates[dates.length - 1].end))}</small></h2>
+          ${timelineHtml(plan)}
+          ${w.length ? `<div class="warns"><strong>Check these:</strong><ul>${w.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>` : `<div class="ok-line"><i class="fa-solid fa-check"></i> Every A event lands in a Competition block.</div>`}
+        </section>
+        <section class="card"><h2>Blocks <small>Change a block's length and everything after it moves</small></h2>
+          ${plan.blocks.map((b, i) => blockHtml(b, i, dates)).join("")}
+          <button type="button" class="add-block" data-act="add"><i class="fa-solid fa-plus"></i> Add a block at the end</button>
+        </section>
+        <div class="savebar">
+          <button type="button" class="btn btn-ghost" id="save">Save draft</button>
+          <button type="button" class="btn btn-primary" id="publish">${stored && stored.published ? "Publish changes" : "Publish to athlete"}</button>
+          ${stored && stored.published ? `<button type="button" class="btn btn-ghost btn-sm" id="unpublish">Take down</button>` : ""}
+          <a class="btn btn-ghost btn-sm" href="plan.html" target="_blank" rel="noopener" title="Shows YOUR plan page; athletes see theirs">How the athlete page looks</a>
+          <span class="msg" id="msg">${dirty ? "Unsaved changes" : ""}</span>
+        </div>`;
+    }
+    view.innerHTML = `
+      <div class="page-head"><div><h1>Season plan: ${esc(athlete.profile.Name || email)}</h1><p class="muted">${esc(email)}</p></div><div>${statusHtml()}</div></div>
+      ${goalsCard(inp)}
+      ${body || `<section class="card"><p class="muted">Pick a start date and build a draft. Nothing is shown to the athlete until you publish.</p></section>`}`;
+  }
+
+  function changed() { dirty = true; const y = window.scrollY; render(); window.scrollTo(0, y); }
+
+  view.addEventListener("click", async ev => {
+    const t = ev.target.closest("button, [data-act]");
+    if (!t) return;
+    if (t.id === "gen") {
+      const s = document.getElementById("start").value;
+      const d = parseDate(s);
+      if (!d) { alert("Pick a start date."); return; }
+      if (plan && !confirm("Rebuild the plan from their goals? Your edits to the blocks will be replaced.")) return;
+      const inp = inputsFromGoals();
+      plan = generate(Object.assign({}, inp, { start: fmtISO(mondayOf(d)) }));
+      changed(); return;
+    }
+    if (t.id === "save" || t.id === "publish" || t.id === "unpublish") {
+      if (t.id === "publish" && !confirm("Publish this plan? The athlete will see it on their Season plan page.")) return;
+      if (t.id === "unpublish" && !confirm("Take the plan down? The athlete will no longer see it. Your draft is kept.")) return;
+      const msg = document.getElementById("msg");
+      view.querySelectorAll(".savebar button").forEach(b => b.disabled = true);
+      msg.className = "msg"; msg.textContent = "Saving…";
+      try {
+        const res = await callHub("coachSavePlan", { email, plan, publish: t.id === "publish", unpublish: t.id === "unpublish" });
+        if (!res || !res.ok) throw new Error((res && res.error) || "save-failed");
+        stored = res; dirty = false; render();
+        const m2 = document.getElementById("msg"); m2.className = "msg ok";
+        m2.textContent = t.id === "publish" ? "Published. The athlete can see it now." : t.id === "unpublish" ? "Taken down." : "Draft saved.";
+      } catch (e) {
+        msg.className = "msg err"; msg.textContent = e.message === "bad-plan" ? "Something in the plan isn't valid (start must be a Monday, blocks 1–12 weeks)." : "That didn't save. Try again.";
+        view.querySelectorAll(".savebar button").forEach(b => b.disabled = false);
+      }
+      return;
+    }
+    const act = t.dataset.act, i = +t.dataset.i;
+    if (!act || !plan) return;
+    const b = plan.blocks[i];
+    if (act === "weeks") {
+      const n = Math.max(1, Math.min(12, b.weeks + (+t.dataset.d)));
+      b.weeks = n; b.deloads = b.deloads.filter(x => x <= n); b.tests = b.tests.filter(x => x <= n);
+      changed();
+    } else if (act === "up" && i > 0) { [plan.blocks[i - 1], plan.blocks[i]] = [plan.blocks[i], plan.blocks[i - 1]]; changed(); }
+    else if (act === "down" && i < plan.blocks.length - 1) { [plan.blocks[i + 1], plan.blocks[i]] = [plan.blocks[i], plan.blocks[i + 1]]; changed(); }
+    else if (act === "del") {
+      if (plan.blocks.length === 1) { alert("A plan needs at least one block."); return; }
+      if (confirm(`Delete block ${i + 1} (${PHASES[b.phase].name})?`)) { plan.blocks.splice(i, 1); changed(); }
+    } else if (act === "add") {
+      plan.blocks.push({ phase: "base", weeks: 4, focus: PHASES.base.focus.slice(), notes: "", deloads: [4], tests: [] }); changed();
+    } else if (act === "focus") {
+      const v = t.dataset.v;
+      if (b.focus.includes(v)) b.focus = b.focus.filter(x => x !== v);
+      else { b.focus.push(v); if (b.focus.length > 2) b.focus.shift(); }
+      changed();
+    } else if (act === "dl" || act === "ts") {
+      const key = act === "dl" ? "deloads" : "tests", w = +t.dataset.w;
+      b[key] = b[key].includes(w) ? b[key].filter(x => x !== w) : b[key].concat(w).sort((x, y) => x - y);
+      changed();
+    }
+  });
+  view.addEventListener("change", ev => {
+    const t = ev.target;
+    if (t.dataset.act === "phase" && plan) {
+      const b = plan.blocks[+t.dataset.i];
+      b.phase = t.value;
+      if (!PHASES[b.phase].loading) b.deloads = [];
+      if (!b.focus.length) b.focus = PHASES[b.phase].focus.slice(0, 2);
+      changed();
+    }
+  });
+  view.addEventListener("input", ev => {
+    const t = ev.target;
+    if (t.dataset.act === "notes" && plan) {
+      plan.blocks[+t.dataset.i].notes = t.value;
+      dirty = true;
+      const m = document.getElementById("msg"); if (m) { m.className = "msg"; m.textContent = "Unsaved changes"; }
+    }
+  });
+  window.addEventListener("beforeunload", e => { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
+
+  (async () => {
+    const user = await waitForUser();
+    if (!user) { location.href = "login.html"; return; }
+    document.getElementById("nav-who").textContent = user.email || "";
+    if (!email) { view.innerHTML = `<div class="notice notice-error">No athlete chosen. Open the plan builder from an athlete in the coach view.</div>`; return; }
+    try {
+      const [a, p] = await Promise.all([callHub("coachAthlete", { email }), callHub("coachPlan", { email })]);
+      if (a && a.error === "not-coach") { view.innerHTML = `<div class="notice notice-info">This page is for coaches only. <a href="index.html" style="text-decoration:underline">Back to your hub</a></div>`; return; }
+      if (!a || !a.ok || !p || !p.ok) throw new Error((a && a.error) || (p && p.error) || "load-failed");
+      athlete = a; stored = p;
+      plan = p.draft ? JSON.parse(JSON.stringify(p.draft)) : null;
+      render();
+    } catch (err) {
+      console.error(err);
+      view.innerHTML = `<div class="notice notice-error">Couldn't load this athlete's plan. Check your connection and refresh.</div>`;
+    }
+  })();
+</script>
+</body>
+</html>
